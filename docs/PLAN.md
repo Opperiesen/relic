@@ -191,6 +191,18 @@ Accueil console en grille, jaquettes, fiche de jeu, recherche tolérante.
 ### J11 — Parcours appareil
 Assistant matériel, « Mettre sur ma console », file « à copier », BIOS en option.
 
+**Résultats (4 déc. 2026)** — J11 fait :
+- Assistant en 3 étapes : ta console (Miyoo Mini/Onion, Anbernic/Knulli, EverDrive GBA, autre profil, juste sur mon Mac), ta langue (langue + ordre des régions), le partage. Dossier des jeux et réseau restent dans les Réglages
+- Console choisie avant d'avoir branché la carte : appareil « en attente » qui garde les jeux demandés ; à la première carte reconnue avec le même profil, il prend son identifiant de volume et copie tout seul
+- Fiche de jeu : « Mettre sur ma Miyoo Mini » → téléchargement → « Prêt : branche la carte SD… » → copie → « Sur ta Miyoo Mini » ; « Télécharger seulement sur mon Mac » en lien discret ; consoles non prises en charge expliquées
+- Copie aussi déclenchée quand un téléchargement finit pendant que la carte est branchée
+- Grille : badges « Sur ta console », « À copier », « Téléchargement » ; bandeau « Sur ta Miyoo Mini : 1 jeu · 0 à copier », place libre, Copier maintenant, Éjecter
+- Réglages › Jeux : ma console, langue, régions (rechargent la grille), partager mes jeux (désactivé : la copie s'arrête de seeder dès la fin), BIOS (désactivé par défaut, avertissement « consoles que tu possèdes »)
+- BIOS : l'option ajoute le BIOS d'arcade requis (`neogeo.zip`…) à côté du jeu. Les BIOS de consoles (PlayStation, Mega-CD…) restent à faire : il faut décrire nom et dossier attendus dans chaque profil
+- Onion : dossier `Roms/FBNEO` pour l'arcade ; fichiers `._` retirés aussi autour du manifeste
+- Recherche : correspondances exactes avant celles avec faute de frappe
+- Testé dans l'app avec une image disque MIYOO (marqueur Onion) : Advance Wars mis en file sans carte, téléchargé en 6 s, copié dans `Roms/GBA/` au branchement, manifeste écrit
+
 ### J12 — Finitions et 0.2.0
 Mode avancé, partage sans jargon, test de bout en bout sur la Miyoo, release 0.2.0.
 Aussi : la fenêtre de mise à jour Sparkle affiche toute la page GitHub de la release ; lui donner des notes de version seules (description HTML dans l'appcast).

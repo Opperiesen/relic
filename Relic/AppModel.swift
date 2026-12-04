@@ -71,7 +71,14 @@ final class AppModel {
     private(set) var games: [Game] = []
     var gameSearch = ""
     var gamePath: [Game.ID] = []
-    var preferences = GamePreferences.system
+    /// Language and regions picked in the assistant, else the system's.
+    var preferences: GamePreferences {
+        let d = UserDefaults.standard
+        var p = GamePreferences.system
+        if let language = d.string(forKey: "gameLanguage") { p.language = language }
+        if let order = d.string(forKey: "gameRegionOrder") { p.regions = order.split(separator: ",").map(String.init) }
+        return p
+    }
 
     var selection: Set<Row.ID> = []
     var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded")
@@ -91,6 +98,12 @@ final class AppModel {
         library = LibraryModel(indexer: indexer, support: support)
         transfers.folderFor = { [library] in library.localFolder(for: $0) }
         devices = DevicesModel(library: library, transfers: transfers, store: indexer.store)
+        transfers.onFinish = { [library, devices] in
+            Task {
+                await library.scanAll()
+                await devices.copyPendingToMounted()
+            }
+        }
     }
 
     var selectedDevice: DevicesModel.Device? {
@@ -107,10 +120,46 @@ final class AppModel {
 
     var visibleGames: [Game] {
         let query = gameSearch.trimmingCharacters(in: .whitespaces)
-        return query.isEmpty ? games : games.filter { GameCatalog.matches($0, query: query) }
+        guard !query.isEmpty else { return games }
+        // What the user typed exactly first, then what only matches with a typo ("wars" before "Wario").
+        let exact = games.filter { GameCatalog.matches($0, query: query, allowTypos: false) }
+        let ids = Set(exact.map(\.id))
+        return exact + games.filter { !ids.contains($0.id) && GameCatalog.matches($0, query: query) }
     }
 
     func game(_ id: Game.ID) -> Game? { games.first { $0.id == id } }
+
+    enum ConsoleState: Equatable {
+        case notAdded, downloading, toCopy, onConsole, blocked(String)
+    }
+
+    /// Where a release stands for the user's console. Worst file wins (a disc still downloading → downloading).
+    func consoleState(_ release: Release, on device: DevicesModel.Device) -> ConsoleState {
+        guard release.files.allSatisfy({ device.games.contains($0.path) }) else {
+            for file in release.files {
+                if case .blocked(let reason) = devices.status(of: file, on: device) { return .blocked(reason) }
+            }
+            return .notAdded
+        }
+        let states = release.files.map { devices.status(of: $0, on: device) }
+        if let blocked = states.first(where: { if case .blocked = $0 { true } else { false } }),
+           case .blocked(let reason) = blocked { return .blocked(reason) }
+        if states.contains(.toDownload) { return .downloading }
+        if states.contains(.toCopy) { return .toCopy }
+        return .onConsole
+    }
+
+    /// Downloads the game if needed and queues it for the console; copies now if the card is plugged in.
+    /// With the BIOS option on, an arcade game's BIOS (neogeo.zip…) goes along with it.
+    func putOnConsole(_ release: Release, of game: Game) async {
+        guard let device = devices.myDevice else { return }
+        var files = release.files
+        if UserDefaults.standard.bool(forKey: "downloadBIOS"), let bios = game.bios,
+           let file = try? store.file(at: release.files[0].folder + "/" + bios + ".zip") {
+            files.append(file)
+        }
+        await devices.add(files, to: device)
+    }
 
     /// Every file of the release is in the user's games folder.
     func owns(_ release: Release) -> Bool {

@@ -22,6 +22,9 @@ public struct DeviceManifest: Codable, Sendable, Equatable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(self).write(to: url, options: .atomic)
+        // macOS adds "._" sidecars on FAT/exFAT cards; consoles list them as broken entries.
+        DeviceCopier.removeAppleDouble(of: url)
+        DeviceCopier.removeAppleDouble(of: url.deletingLastPathComponent())
     }
 }
 

@@ -46,6 +46,10 @@
       "folder": "Roms/PS",
       "transform": "chd",
       "playlist": true
+    },
+    "FinalBurn Neo/arcade": {
+      "folder": "Roms/FBNEO",
+      "transform": "copy"
     }
   },
   "verified": false

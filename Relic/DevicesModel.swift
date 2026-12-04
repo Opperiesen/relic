@@ -18,6 +18,9 @@ final class DevicesModel {
         var autoCopy = true
     }
 
+    /// A console chosen in the assistant before its SD card was ever plugged in.
+    static let pendingPrefix = "pending:"
+
     enum ItemStatus: Equatable {
         case onDevice, toCopy, toDownload, blocked(String)
     }
@@ -57,6 +60,30 @@ final class DevicesModel {
                 if let id = self.mounted.first(where: { $0.value.path == url.path })?.key { self.mounted[id] = nil }
             }
         }
+    }
+
+    /// The console the app puts games on: the one picked in the assistant, else the first known.
+    var myDevice: Device? {
+        let id = UserDefaults.standard.string(forKey: "myDevice")
+        return devices.first { $0.id == id } ?? devices.first
+    }
+
+    func isPending(_ device: Device) -> Bool { device.id.hasPrefix(Self.pendingPrefix) }
+
+    /// The assistant's choice: a profile ("onion"…) with a friendly name, or nil for "just on my Mac".
+    /// Games added before the card is plugged in wait in a pending device, adopted at the first mount.
+    func choose(profileId: String?, name: String) {
+        devices.removeAll { isPending($0) && $0.profileId != profileId }
+        guard let profileId else {
+            UserDefaults.standard.removeObject(forKey: "myDevice")
+            return
+        }
+        let device = devices.first { $0.profileId == profileId } ?? {
+            let pending = Device(id: Self.pendingPrefix + profileId, name: name, profileId: profileId)
+            devices.append(pending)
+            return pending
+        }()
+        UserDefaults.standard.set(device.id, forKey: "myDevice")
     }
 
     func profile(of device: Device) -> DeviceProfile? {
@@ -115,6 +142,11 @@ final class DevicesModel {
         manifests[device.id] = manifest
     }
 
+    /// After a download finishes: copies what became ready to every plugged-in device.
+    func copyPendingToMounted() async {
+        for device in devices where mounted[device.id] != nil && device.autoCopy { await copyPending(device) }
+    }
+
     func copyPending(_ device: Device) async {
         guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
         let pending = files(of: device).filter { status(of: $0, on: device) == .toCopy }
@@ -162,7 +194,14 @@ final class DevicesModel {
         guard let uuid = try? url.resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString else { return }
         if !devices.contains(where: { $0.id == uuid }) {
             guard let profile = DeviceProfile.detect(volume: url) else { return }
-            devices.append(Device(id: uuid, name: url.lastPathComponent, profileId: profile.id))
+            if let i = devices.firstIndex(where: { isPending($0) && $0.profileId == profile.id }) {
+                // The card of the console chosen in the assistant: it takes over the games waiting for it.
+                let wasMine = myDevice?.id == devices[i].id
+                devices[i] = Device(id: uuid, name: devices[i].name, profileId: profile.id, games: devices[i].games)
+                if wasMine { UserDefaults.standard.set(uuid, forKey: "myDevice") }
+            } else {
+                devices.append(Device(id: uuid, name: url.lastPathComponent, profileId: profile.id))
+            }
         }
         mounted[uuid] = url
         manifests[uuid] = DeviceManifest.load(from: url)

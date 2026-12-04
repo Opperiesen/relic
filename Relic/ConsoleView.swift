@@ -10,6 +10,7 @@ struct ConsoleView: View {
         @Bindable var model = model
         NavigationStack(path: $model.gamePath) {
             ScrollView {
+                if let device = model.devices.myDevice { SDCardBanner(device: device).padding([.horizontal, .top], 24) }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 20)], spacing: 24) {
                     ForEach(model.visibleGames) { game in
                         NavigationLink(value: game.id) { GameCard(game: game, platform: platform) }
@@ -47,7 +48,14 @@ private struct GameCard: View {
         VStack(alignment: .leading, spacing: 6) {
             CoverView(game: game, platform: platform)
             Text(game.title).font(.callout.weight(.semibold)).lineLimit(2)
-            if model.owns(game.best) {
+            if let device = model.devices.myDevice {
+                switch model.consoleState(game.best, on: device) {
+                case .onConsole: Label("On your console", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.teal)
+                case .toCopy: Label("To copy", systemImage: "sdcard").font(.caption).foregroundStyle(.orange)
+                case .downloading: Label("Downloading", systemImage: "arrow.down.circle").font(.caption).foregroundStyle(.secondary)
+                case .notAdded, .blocked: EmptyView()
+                }
+            } else if model.owns(game.best) {
                 Label("In my collection", systemImage: "checkmark.circle.fill")
                     .font(.caption).foregroundStyle(.teal)
             }
@@ -76,18 +84,11 @@ struct GameView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    HStack(spacing: 12) {
-                        if model.owns(game.best) {
-                            Label("In my collection", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
-                        } else {
-                            Button("Download") { Task { await model.download(game.best.files) } }
-                                .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                        }
-                        AddToDeviceMenu(files: game.best.files)
-                    }
+                    MainAction(game: game, release: game.best)
 
-                    if let bios = game.bios {
-                        Label("This game also needs the \(bios).zip BIOS file.", systemImage: "info.circle")
+                    if let bios = game.bios, !UserDefaults.standard.bool(forKey: "downloadBIOS") {
+                        Label("This game also needs the \(bios).zip BIOS file. Relic can add it for you: Settings › Games.",
+                              systemImage: "info.circle")
                             .foregroundStyle(.secondary)
                     }
 
@@ -111,8 +112,12 @@ struct GameView: View {
                                         Text(release.files[0].name).font(.caption).foregroundStyle(.secondary)
                                     }
                                     Spacer()
-                                    Button("Download") { Task { await model.download(release.files) } }
-                                        .disabled(model.owns(release))
+                                    if model.devices.myDevice != nil {
+                                        Button("Choose") { Task { await model.putOnConsole(release, of: game) } }
+                                    } else {
+                                        Button("Download") { Task { await model.download(release.files) } }
+                                            .disabled(model.owns(release))
+                                    }
                                 }
                                 .padding(.vertical, 4)
                             }
@@ -154,5 +159,85 @@ func regionName(_ region: String) -> String {
     case "Korea": String(localized: "Korea")
     case "Asia": String(localized: "Asia")
     default: region
+    }
+}
+
+/// "Put on my Miyoo Mini" and what happens next; plain download when there is no console.
+private struct MainAction: View {
+    @Environment(AppModel.self) private var model
+    let game: Game
+    let release: Release
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let device = model.devices.myDevice {
+                switch model.consoleState(release, on: device) {
+                case .notAdded:
+                    Button("Put on my \(device.name)") { Task { await model.putOnConsole(release, of: game) } }
+                        .buttonStyle(.borderedProminent).controlSize(.extraLarge)
+                case .downloading:
+                    Label("Downloading… it will go on your \(device.name) once it’s done.", systemImage: "arrow.down.circle")
+                case .toCopy:
+                    Label(model.devices.mounted[device.id] == nil
+                          ? String(localized: "Ready: plug in your \(device.name)’s SD card to copy it.")
+                          : String(localized: "Copying to your \(device.name)…"), systemImage: "sdcard")
+                        .foregroundStyle(.orange)
+                case .onConsole:
+                    Label("On your \(device.name)", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
+                case .blocked(let reason):
+                    Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
+                if !model.owns(release) {
+                    Button("Download only to my Mac") { Task { await model.download(release.files) } }
+                        .buttonStyle(.link)
+                }
+            } else if model.owns(release) {
+                Label("In my collection", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
+            } else {
+                Button("Download") { Task { await model.download(release.files) } }
+                    .buttonStyle(.borderedProminent).controlSize(.extraLarge)
+            }
+        }
+    }
+}
+
+/// "On your SD card: 12 games · 3 to copy", and what to do about it.
+private struct SDCardBanner: View {
+    @Environment(AppModel.self) private var model
+    let device: DevicesModel.Device
+
+    var body: some View {
+        let states = model.devices.files(of: device).map { model.devices.status(of: $0, on: device) }
+        let onCard = states.count { $0 == .onDevice }
+        let toCopy = states.count { $0 == .toCopy }
+        let downloading = states.count { $0 == .toDownload }
+        let plugged = model.devices.mounted[device.id] != nil
+        HStack(spacing: 14) {
+            Image(systemName: plugged ? "sdcard.fill" : "sdcard").font(.title2).foregroundStyle(plugged ? .teal : .secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("On your \(device.name): \(String(localized: "\(onCard) games")) · \(toCopy) to copy").font(.headline)
+                Group {
+                    if let progress = model.devices.progress {
+                        Text(progress)
+                    } else if downloading > 0 {
+                        Text("\(downloading) downloading.")
+                    } else if !plugged && toCopy > 0 {
+                        Text("Plug in its SD card: Relic copies the waiting games by itself.")
+                    } else if !plugged {
+                        Text("Pick a game and choose “Put on my \(device.name)”.")
+                    } else {
+                        Text(model.devices.freeSpace(of: device) ?? "")
+                    }
+                }
+                .font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if plugged && toCopy > 0 && model.devices.progress == nil {
+                Button("Copy now") { Task { await model.devices.copyPending(device) } }
+            }
+            if plugged { Button("Eject") { model.devices.eject(device) } }
+        }
+        .padding(14)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
     }
 }
