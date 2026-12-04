@@ -10,7 +10,7 @@ struct InspectorView: View {
         case .folder(let folder):
             Form {
                 LabeledContent("Folder", value: folder.name)
-                LabeledContent("Size", value: folder.sizeText)
+                LabeledContent("Size", value: folder.displaySize)
                 Button(model.pinned.contains(folder.path) ? String(localized: "Unpin") : String(localized: "Pin for offline index")) {
                     model.togglePin(folder.path)
                 }
@@ -38,7 +38,7 @@ private struct FileDetails: View {
                 if let size = file.size ?? rom?.size {
                     LabeledContent("Size", value: size.formatted(.byteCount(style: .file)))
                 } else if !file.sizeText.isEmpty {
-                    LabeledContent("Size", value: file.sizeText)
+                    LabeledContent("Size", value: file.displaySize)
                 }
                 if !tags.regions.isEmpty { LabeledContent("Region", value: tags.regions.joined(separator: ", ")) }
                 if !tags.languages.isEmpty { LabeledContent("Languages", value: tags.languages.joined(separator: ", ")) }

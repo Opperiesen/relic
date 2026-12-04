@@ -30,6 +30,8 @@ struct FileTableView: View {
             }
             .width(min: 70, ideal: 90)
         }
+        // Empty stripes behind "No results" read as rows still loading.
+        .alternatingRowBackgrounds(model.rows.isEmpty ? .disabled : .enabled)
         .contextMenu(forSelectionType: Row.ID.self) { ids in
             let files = model.rows.filter { ids.contains($0.id) }.compactMap(\.file)
             if !files.isEmpty {
@@ -125,8 +127,8 @@ extension Row {
 
     var sizeText: String {
         switch self {
-        case .folder(let f): f.sizeText
-        case .file(let f): f.size.map { $0.formatted(.byteCount(style: .file)) } ?? f.sizeText
+        case .folder(let f): f.displaySize
+        case .file(let f): f.displaySize
         }
     }
 }

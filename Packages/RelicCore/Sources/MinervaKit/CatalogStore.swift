@@ -1,6 +1,14 @@
 import Foundation
 import GRDB
 
+/// Bytes from a `/browse` size such as "5.48 MB" (binary units: 1 KB = 1024 B).
+public func bytes(fromSizeText text: String) -> Int64? {
+    let parts = text.split(separator: " ")
+    guard parts.count == 2, let value = Double(parts[0]),
+          let power = ["B", "KB", "MB", "GB", "TB"].firstIndex(of: String(parts[1])) else { return nil }
+    return Int64(value * pow(1024, Double(power)))
+}
+
 public struct CatalogFolder: Codable, Sendable, Equatable, FetchableRecord, PersistableRecord {
     public static let databaseTableName = "folder"
     /// Relative to the archive root, e.g. "No-Intro/Nintendo - Game Boy Advance". "" is the root.
@@ -174,5 +182,19 @@ public final class CatalogStore: Sendable {
     private static func parent(of path: String) -> String? {
         guard !path.isEmpty else { return nil }
         return path.split(separator: "/").dropLast().joined(separator: "/")
+    }
+}
+
+extension CatalogFolder {
+    /// Size in the user's locale and units, like every other size in the app.
+    public var displaySize: String {
+        bytes(fromSizeText: sizeText).map { $0.formatted(.byteCount(style: .file)) } ?? sizeText
+    }
+}
+
+extension CatalogFile {
+    /// Exact size when the torrent was read, else the `/browse` estimate; in the user's locale and units.
+    public var displaySize: String {
+        (size ?? bytes(fromSizeText: sizeText)).map { $0.formatted(.byteCount(style: .file)) } ?? sizeText
     }
 }

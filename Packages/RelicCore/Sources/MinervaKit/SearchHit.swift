@@ -5,7 +5,8 @@ public struct SearchHit: Decodable, Sendable, Equatable {
     public let id: Int
     /// Relative to the archive root, without the leading "./".
     public let path: String
-    public let soId: Int
+    /// File index in the folder torrent. Minerva sometimes returns null; the /rom page has it then.
+    public let soId: Int?
 
     public var name: String { path.split(separator: "/").last.map(String.init) ?? path }
     public var folder: String { path.split(separator: "/").dropLast().joined(separator: "/") }
@@ -15,7 +16,7 @@ public struct SearchHit: Decodable, Sendable, Equatable {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(Int.self, forKey: .id)
-        soId = try c.decode(Int.self, forKey: .soId)
+        soId = try c.decodeIfPresent(Int.self, forKey: .soId)
         let full = try c.decode(String.self, forKey: .fullPath)
         path = full.hasPrefix("./") ? String(full.dropFirst(2)) : full
     }

@@ -58,4 +58,12 @@ import Testing
         #expect(try !store.needsListing(gba, now: Date(timeIntervalSince1970: 6 * day)))
         #expect(try store.needsListing(gba, now: Date(timeIntervalSince1970: 8 * day)))
     }
+
+    @Test func parsesBrowseSizes() {
+        #expect(bytes(fromSizeText: "5.48 MB") == 5_746_196)
+        #expect(bytes(fromSizeText: "1.94 KB") == 1986)
+        #expect(bytes(fromSizeText: "12 B") == 12)
+        #expect(bytes(fromSizeText: "") == nil)
+        #expect(bytes(fromSizeText: "3 parsecs") == nil)
+    }
 }

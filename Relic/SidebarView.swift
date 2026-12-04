@@ -42,7 +42,7 @@ struct SidebarView: View {
                     HStack {
                         Label(folder.name, systemImage: "square.stack.3d.up")
                         Spacer()
-                        Text(folder.sizeText).font(.caption).foregroundStyle(.secondary)
+                        Text(folder.displaySize).font(.caption).foregroundStyle(.secondary)
                     }
                     .tag(folder.path)
                 }

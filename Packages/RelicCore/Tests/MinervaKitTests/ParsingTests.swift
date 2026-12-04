@@ -104,6 +104,11 @@ func fixtureText(_ name: String) throws -> String {
         #expect(first.soId == 19040)
     }
 
+    @Test func toleratesNullFileIndex() throws {
+        let json = #"[{"id":1,"full_path":"./TOSEC/a.zip","magnet":"m","so_id":null},{"id":2,"full_path":"./TOSEC/b.zip"}]"#
+        #expect(try SearchHit.parse(Data(json.utf8)).map(\.soId) == [nil, nil])
+    }
+
     @Test func searchURLLowercasesQuery() {
         #expect(SearchHit.url(query: "Advance Wars", offset: 100).absoluteString ==
             "https://minerva-archive.org/v1/api/rom/search?query=advance%20wars&offset=100")

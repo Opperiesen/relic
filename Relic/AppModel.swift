@@ -199,7 +199,9 @@ final class AppModel {
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
-            await run(String(localized: "Searching Minerva…")) {
+            status = String(localized: "Searching Minerva…")
+            defer { status = nil }
+            do {
                 let online = try await self.indexer.client.search(query).hits
                 guard !Task.isCancelled, self.searchText.trimmingCharacters(in: .whitespaces) == query else { return }
                 let known = Set(self.searchResults?.map(\.path) ?? [])
@@ -207,6 +209,9 @@ final class AppModel {
                     CatalogFile(path: $0.path, folder: $0.folder, name: $0.name, romId: $0.id,
                                 sizeText: "", size: nil, torrent: nil, fileIndex: $0.soId)
                 }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.error = String(localized: "Minerva didn’t answer: showing local results only.")
             }
         }
     }

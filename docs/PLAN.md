@@ -142,6 +142,40 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 - Cask dans ce dépôt (`Casks/relic.rb`, `version :latest`, retrait de la quarantaine en postflight) : pas de dépôt `homebrew-tap` à maintenir
 - Clé EdDSA : `scripts/setup-sparkle-keys.sh` (Trousseau + secret `SPARKLE_ED_PRIVATE_KEY`), à lancer une fois avant le premier tag
 
+## v0.2 — Relic pour tout le monde
+
+Test de la 0.1.0 dans la peau d'un débutant (4 déc. 2026) : « pokemon emeraude » ne trouve rien, la barre latérale parle le jargon des archivistes (TOSEC, eXo, HBMAME…), 8 lignes pour un même Pokémon, rien ne mène à la console.
+Décisions (grill du 4 déc. 2026) :
+
+- **Cible** : débutant d'abord. Le navigateur d'archives devient un mode avancé, caché par défaut.
+- **Parcours** : l'assistant demande le matériel (Miyoo Mini/Onion, Anbernic, Analogue Pocket, EverDrive, ou « juste sur mon Mac ») ; Relic s'ouvre ensuite sur la page de cette console : grille de jaquettes A→Z, recherche en haut, bandeau « Sur ta carte SD : 12 jeux · 3 à copier ».
+- **Un bouton** : « Mettre sur ma console » (télécharge, convertit, copie ; file « à copier au prochain branchement »). « Télécharger seulement » en secondaire.
+- **Consoles** : ~30 consoles grand public par fabricant, fusionnant No-Intro et Redump en coulisse ; une entrée Arcade (set FinalBurn Neo, titres lisibles). TOSEC, MAME complet, bitsavers… en mode avancé.
+- **Un jeu = une ligne** : variantes regroupées ; meilleure version = langue préférée (français) d'abord, puis région (Europe → USA → Japon), dernière révision. Variantes dans la fiche. BIOS, Action Replay, `Unl`, `Pirate` masqués.
+- **Titres et recherche** : titres anglais nettoyés, recherche tolérante (accents, fautes), table intégrée de correspondances FR → EN pour les séries connues.
+- **Jaquettes** : libretro-thumbnails (noms identiques à No-Intro/Redump), cache local.
+- **Partage** : une phrase et un interrupteur, sans « ratio » ni « seed » dans l'interface principale ; ratio 1.0 en coulisse.
+- **BIOS** : note simple par défaut ; option des Réglages (décochée par défaut) pour les télécharger et les placer selon le profil de l'appareil, avec rappel de posséder la console.
+- **Matériel de référence** : Miyoo Mini sous Onion, seul parcours vérifié de bout en bout ; autres profils marqués « non vérifié ».
+
+### 0.1.1 — Correctifs
+Recherche en ligne qui échouait sur un `so_id` nul, unités de taille mélangées (KB / Mo), rayures vides derrière « Aucun résultat », message d'erreur brut. Premier test réel d'une mise à jour Sparkle.
+
+### Maquette
+4 écrans sur le canvas avant J9 : accueil d'une console, fiche de jeu, assistant matériel, Réglages (BIOS, mode avancé, partage).
+
+### J9 — Modèle de catalogue
+Consoles, regroupement par jeu, meilleure version, correspondances FR → EN, Arcade FinalBurn Neo.
+
+### J10 — Interface
+Accueil console en grille, jaquettes, fiche de jeu, recherche tolérante.
+
+### J11 — Parcours appareil
+Assistant matériel, « Mettre sur ma console », file « à copier », BIOS en option.
+
+### J12 — Finitions et 0.2.0
+Mode avancé, partage sans jargon, test de bout en bout sur la Miyoo, release 0.2.0.
+
 ## Estimation
 
 ~21 à 25 jours de dev effectifs. J1 peut doubler si la compilation de libtorrent résiste : c'est pour ça qu'il passe en premier.
