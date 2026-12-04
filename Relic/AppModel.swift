@@ -1,0 +1,182 @@
+import Foundation
+import MinervaKit
+import Observation
+
+/// A row of the file table: a sub-folder or a file.
+enum Row: Identifiable {
+    case folder(CatalogFolder)
+    case file(CatalogFile)
+
+    var id: String {
+        switch self {
+        case .folder(let f): "d:" + f.path
+        case .file(let f): "f:" + f.path
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .folder(let f): f.name
+        case .file(let f): f.name
+        }
+    }
+}
+
+struct FileFilter: Equatable {
+    static let regions = ["Europe", "USA", "Japan", "World", "France"]
+    /// Empty = every region.
+    var regions: Set<String> = ["Europe", "USA", "World"]
+    var hidePreRelease = true
+
+    func keeps(_ file: CatalogFile) -> Bool {
+        let tags = file.tags
+        if hidePreRelease && tags.isPreRelease { return false }
+        return regions.isEmpty || tags.regions.isEmpty || !regions.isDisjoint(with: tags.regions)
+    }
+}
+
+@MainActor @Observable
+final class AppModel {
+    let indexer: CatalogIndexer
+    private var store: CatalogStore { indexer.store }
+
+    var collections: [CatalogFolder] = []
+    var pinned: [String] = UserDefaults.standard.stringArray(forKey: "pinned") ?? [] {
+        didSet { UserDefaults.standard.set(pinned, forKey: "pinned") }
+    }
+
+    var sidebarSelection: String?
+    private(set) var path = ""
+    private var folders: [CatalogFolder] = []
+    private var files: [CatalogFile] = []
+
+    var filter = FileFilter()
+    var searchText = ""
+    private var searchResults: [CatalogFile]?
+    private var searchTask: Task<Void, Never>?
+
+    var selection: Set<Row.ID> = []
+    private(set) var rom: RomPage?
+    private(set) var status: String?
+    private(set) var error: String?
+
+    init() throws {
+        let support = URL.applicationSupportDirectory.appending(path: "Relic")
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        indexer = CatalogIndexer(
+            store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
+            torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
+    }
+
+    var rows: [Row] {
+        if let searchResults { return searchResults.filter(filter.keeps).map(Row.file) }
+        return folders.map(Row.folder) + files.filter(filter.keeps).map(Row.file)
+    }
+
+    var title: String {
+        if searchResults != nil { return "Search" }
+        return path.split(separator: "/").last.map(String.init) ?? "Minerva"
+    }
+    var subtitle: String {
+        if searchResults != nil { return "\(rows.count) results" }
+        return [path.isEmpty ? nil : path, files.isEmpty ? nil : "\(files.count) files"]
+            .compactMap(\.self).joined(separator: " · ")
+    }
+
+    var selectedRow: Row? {
+        guard selection.count == 1, let id = selection.first else { return nil }
+        return rows.first { $0.id == id }
+    }
+
+    func start() async {
+        await run("Loading collections…") {
+            try await self.indexer.refresh("")
+            self.collections = try self.store.folders(in: "")
+        }
+        if sidebarSelection == nil { sidebarSelection = pinned.first ?? collections.first?.path }
+    }
+
+    func open(_ path: String) async {
+        searchText = ""
+        searchResults = nil
+        selection = []
+        self.path = path
+        folders = []
+        files = []
+        await run("Reading \(path)…") {
+            try await self.indexer.refresh(path)
+            guard self.path == path else { return }
+            self.folders = try self.store.folders(in: path)
+            self.files = try self.store.files(in: path)
+        }
+    }
+
+    func goUp() async {
+        guard !path.isEmpty else { return }
+        await open(path.split(separator: "/").dropLast().joined(separator: "/"))
+    }
+
+    func activate(_ ids: Set<Row.ID>) async {
+        guard ids.count == 1, case .folder(let folder) = rows.first(where: { $0.id == ids.first }) else { return }
+        await open(folder.path)
+    }
+
+    func togglePin(_ path: String) {
+        if let i = pinned.firstIndex(of: path) {
+            pinned.remove(at: i)
+            return
+        }
+        pinned.append(path)
+        Task {
+            await run("Indexing \(path)…") {
+                try await self.indexer.sync(path)
+                if self.path == path { self.files = try self.store.files(in: path) }
+            }
+        }
+    }
+
+    /// Local index first, instantly; then Minerva's search API for what the index doesn't have yet.
+    func searchChanged() {
+        searchTask?.cancel()
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard query.count >= 3 else {
+            searchResults = nil
+            return
+        }
+        searchResults = (try? store.search(query)) ?? []
+        searchTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await run("Searching Minerva…") {
+                let online = try await self.indexer.client.search(query).hits
+                guard !Task.isCancelled, self.searchText.trimmingCharacters(in: .whitespaces) == query else { return }
+                let known = Set(self.searchResults?.map(\.path) ?? [])
+                self.searchResults? += online.filter { !known.contains($0.path) }.map {
+                    CatalogFile(path: $0.path, folder: $0.folder, name: $0.name, romId: $0.id,
+                                sizeText: "", size: nil, torrent: nil, fileIndex: $0.soId)
+                }
+            }
+        }
+    }
+
+    func inspectSelection() async {
+        rom = nil
+        guard case .file(let file) = selectedRow, let id = file.romId else { return }
+        await run(nil) {
+            let page = try await self.indexer.client.rom(id: id)
+            if case .file(let current) = self.selectedRow, current.romId == id { self.rom = page }
+        }
+    }
+
+    private func run(_ message: String?, _ work: @escaping () async throws -> Void) async {
+        if let message { status = message }
+        error = nil
+        do {
+            try await work()
+        } catch is CancellationError {
+        } catch {
+            self.error = error.localizedDescription
+        }
+        if message != nil { status = nil }
+    }
+}

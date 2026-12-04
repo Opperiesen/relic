@@ -27,6 +27,18 @@ public struct CatalogFile: Codable, Sendable, Equatable, FetchableRecord, Persis
     public var fileIndex: Int?
 
     public var tags: NameTags { NameTags(fileName: name) }
+
+    public init(path: String, folder: String, name: String, romId: Int?, sizeText: String,
+                size: Int64?, torrent: String?, fileIndex: Int?) {
+        self.path = path
+        self.folder = folder
+        self.name = name
+        self.romId = romId
+        self.sizeText = sizeText
+        self.size = size
+        self.torrent = torrent
+        self.fileIndex = fileIndex
+    }
 }
 
 /// The local index of Minerva: folders and files, with full-text search on names.

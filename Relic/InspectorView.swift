@@ -1,0 +1,58 @@
+import MinervaKit
+import SwiftUI
+
+struct InspectorView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        switch model.selectedRow {
+        case .file(let file): FileDetails(file: file, rom: model.rom)
+        case .folder(let folder):
+            Form {
+                LabeledContent("Folder", value: folder.name)
+                LabeledContent("Size", value: folder.sizeText)
+                Button(model.pinned.contains(folder.path) ? "Unpin" : "Pin for offline index") {
+                    model.togglePin(folder.path)
+                }
+            }
+            .formStyle(.grouped)
+        case nil:
+            ContentUnavailableView(model.selection.count > 1 ? "\(model.selection.count) selected" : "No selection",
+                                   systemImage: "doc.text.magnifyingglass")
+        }
+    }
+}
+
+private struct FileDetails: View {
+    let file: CatalogFile
+    let rom: RomPage?
+
+    var body: some View {
+        let tags = file.tags
+        Form {
+            Section {
+                Text(tags.title).font(.title3.weight(.semibold))
+                LabeledContent("File", value: file.name)
+                if let size = file.size ?? rom?.size {
+                    LabeledContent("Size", value: size.formatted(.byteCount(style: .file)))
+                } else if !file.sizeText.isEmpty {
+                    LabeledContent("Size", value: file.sizeText)
+                }
+                if !tags.regions.isEmpty { LabeledContent("Region", value: tags.regions.joined(separator: ", ")) }
+                if !tags.languages.isEmpty { LabeledContent("Languages", value: tags.languages.joined(separator: ", ")) }
+                if let disc = tags.disc { LabeledContent("Disc", value: "\(disc)") }
+            }
+            Section("Minerva") {
+                if let rom {
+                    LabeledContent("Console", value: rom.console)
+                    LabeledContent("Torrent", value: "\(rom.torrents.split(separator: "/").last ?? "") · #\(rom.soId)")
+                    LabeledContent("CRC32") { Text(rom.crc32).monospaced().textSelection(.enabled) }
+                    LabeledContent("SHA-1") { Text(rom.sha1).monospaced().font(.caption).textSelection(.enabled) }
+                } else if file.romId != nil {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
