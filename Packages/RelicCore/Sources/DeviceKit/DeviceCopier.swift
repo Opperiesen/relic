@@ -1,0 +1,207 @@
+import Foundation
+import MinervaKit
+import ZIPFoundation
+
+/// What Relic copied to a device, stored on the device itself (`.relic/manifest.json`)
+/// so Relic never deletes a file it didn't put there.
+public struct DeviceManifest: Codable, Sendable, Equatable {
+    /// Catalog file path → paths created on the device, relative to its root.
+    public var entries: [String: [String]] = [:]
+
+    public init() {}
+
+    public static func url(on volume: URL) -> URL { volume.appending(path: ".relic/manifest.json") }
+
+    public static func load(from volume: URL) -> DeviceManifest {
+        (try? JSONDecoder().decode(DeviceManifest.self, from: Data(contentsOf: url(on: volume)))) ?? DeviceManifest()
+    }
+
+    public func save(to volume: URL) throws {
+        let url = Self.url(on: volume)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(self).write(to: url, options: .atomic)
+    }
+}
+
+public enum DeviceError: Error, Equatable, CustomStringConvertible {
+    case unsupported(String)
+    case noSystem(String)
+    case chdmanMissing
+    case nothingToConvert
+    case chdmanFailed(String)
+
+    public var description: String {
+        switch self {
+        case .unsupported(let reason): reason
+        case .noSystem(let system): "This device’s profile has no folder for \(system)."
+        case .chdmanMissing: "Converting to CHD needs chdman: brew install rom-tools"
+        case .nothingToConvert: "No BIN/CUE or ISO inside the archive."
+        case .chdmanFailed(let output): "chdman failed: \(output)"
+        }
+    }
+}
+
+public enum DeviceCopier {
+    public static var chdman: URL? {
+        ["/opt/homebrew/bin/chdman", "/usr/local/bin/chdman"].map { URL(filePath: $0) }
+            .first { FileManager.default.isExecutableFile(atPath: $0.path) }
+    }
+
+    /// Why that file can't be copied with this profile, or nil when it can.
+    public static func blocker(for file: CatalogFile, profile: DeviceProfile) -> DeviceError? {
+        guard let system = profile.systems[file.folder] else { return .noSystem(file.folder) }
+        if let reason = system.unsupported { return .unsupported(reason) }
+        if system.transform == .chd, chdman == nil { return .chdmanMissing }
+        return nil
+    }
+
+    /// Copies one owned file to the device as its profile says, records it in the manifest and returns
+    /// the created paths (relative to the volume).
+    @discardableResult
+    public static func copy(_ file: CatalogFile, from source: URL, to volume: URL, profile: DeviceProfile,
+                            manifest: inout DeviceManifest) throws -> [String] {
+        if let blocker = blocker(for: file, profile: profile) { throw blocker }
+        let system = profile.systems[file.folder]!
+        var folder = system.folder
+        if system.numbered == true { folder = nextNumberedFolder(in: volume.appending(path: system.folder), base: system.folder) }
+        let target = folder.isEmpty ? volume : volume.appending(path: folder)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        var parent = target
+        while parent.path.count > volume.path.count {
+            removeAppleDouble(of: parent)
+            parent.deleteLastPathComponent()
+        }
+
+        var created: [String]
+        switch system.transform {
+        case .copy:
+            try replaceCopy(source, to: target.appending(path: source.lastPathComponent))
+            created = [relative(folder, source.lastPathComponent)]
+        case .unzip:
+            created = try unzip(source, into: target).map { relative(folder, $0) }
+        case .chd:
+            let name = source.deletingPathExtension().lastPathComponent + ".chd"
+            try convertToCHD(source, output: target.appending(path: name))
+            created = [relative(folder, name)]
+            if system.playlist == true, let disc = file.tags.disc {
+                created.append(relative(folder, try addToPlaylist(name, disc: disc, in: target)))
+            }
+        }
+        manifest.entries[file.path] = Array(Set((manifest.entries[file.path] ?? []) + created)).sorted()
+        return created
+    }
+
+    /// Deletes what Relic copied for that file, and only that.
+    public static func remove(_ catalogPath: String, from volume: URL, manifest: inout DeviceManifest) {
+        for path in manifest.entries[catalogPath] ?? [] where !path.hasSuffix(".m3u") {
+            try? FileManager.default.removeItem(at: volume.appending(path: path))
+        }
+        manifest.entries[catalogPath] = nil
+    }
+
+    // MARK: Steps
+
+    private static func relative(_ folder: String, _ name: String) -> String {
+        folder.isEmpty ? name : "\(folder)/\(name)"
+    }
+
+    /// Copies data only, then deletes the "._" AppleDouble file macOS writes next to it on exFAT/FAT
+    /// (handheld frontends list those as broken games). macOS tags every new file with
+    /// com.apple.provenance, so the "._" file can't be avoided, only removed.
+    static func replaceCopy(_ source: URL, to destination: URL) throws {
+        let partial = destination.appendingPathExtension("relic-tmp")
+        try? FileManager.default.removeItem(at: partial)
+        guard copyfile(source.path, partial.path, nil, copyfile_flags_t(COPYFILE_DATA)) == 0 else {
+            throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: destination.path])
+        }
+        _ = try? FileManager.default.removeItem(at: destination)
+        try FileManager.default.moveItem(at: partial, to: destination)
+        removeAppleDouble(of: destination)
+    }
+
+    static func removeAppleDouble(of url: URL) {
+        let sidecar = url.deletingLastPathComponent().appending(path: "._" + url.lastPathComponent)
+        try? FileManager.default.removeItem(at: sidecar)
+    }
+
+    /// Extracts into a temporary folder first, then moves each top-level item in.
+    private static func unzip(_ archive: URL, into folder: URL) throws -> [String] {
+        let temp = try extract(archive)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let items = try FileManager.default.contentsOfDirectory(atPath: temp.path).filter { !$0.hasPrefix(".") }
+        for item in items {
+            let source = temp.appending(path: item)
+            var isDir: ObjCBool = false
+            FileManager.default.fileExists(atPath: source.path, isDirectory: &isDir)
+            if isDir.boolValue {
+                // ponytail: folders inside archives (rare in No-Intro/Redump) keep their metadata.
+                try? FileManager.default.removeItem(at: folder.appending(path: item))
+                try FileManager.default.copyItem(at: source, to: folder.appending(path: item))
+            } else {
+                try replaceCopy(source, to: folder.appending(path: item))
+            }
+        }
+        return items.sorted()
+    }
+
+    private static func extract(_ archive: URL) throws -> URL {
+        let temp = FileManager.default.temporaryDirectory.appending(path: "relic-unzip-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        try FileManager.default.unzipItem(at: archive, to: temp)
+        return temp
+    }
+
+    private static func convertToCHD(_ archive: URL, output: URL) throws {
+        guard let chdman else { throw DeviceError.chdmanMissing }
+        let temp = try extract(archive)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let files = try FileManager.default.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil)
+        let (command, input): (String, URL)
+        if let cue = files.first(where: { $0.pathExtension.lowercased() == "cue" }) {
+            (command, input) = ("createcd", cue)
+        } else if let iso = files.first(where: { $0.pathExtension.lowercased() == "iso" }) {
+            (command, input) = ("createdvd", iso)
+        } else {
+            throw DeviceError.nothingToConvert
+        }
+        let partial = output.deletingLastPathComponent().appending(path: output.lastPathComponent + ".relic-tmp")
+        try? FileManager.default.removeItem(at: partial)
+        let process = Process()
+        process.executableURL = chdman
+        process.arguments = [command, "-i", input.path, "-o", partial.path, "-f"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        try process.run()
+        let log = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            try? FileManager.default.removeItem(at: partial)
+            throw DeviceError.chdmanFailed(String(decoding: log.suffix(400), as: UTF8.self))
+        }
+        _ = try? FileManager.default.removeItem(at: output)
+        try FileManager.default.moveItem(at: partial, to: output)
+        removeAppleDouble(of: output)
+    }
+
+    /// "Final Fantasy IX (France) (Disc 2).chd" → adds it to "Final Fantasy IX (France).m3u", discs in order.
+    static func addToPlaylist(_ chdName: String, disc: Int, in folder: URL) throws -> String {
+        let playlist = chdName.replacing(/\ \(Disc \d+\)/, with: "").replacing(".chd", with: ".m3u")
+        let url = folder.appending(path: playlist)
+        var lines = ((try? String(contentsOf: url, encoding: .utf8)) ?? "")
+            .split(separator: "\n").map(String.init).filter { !$0.isEmpty && $0 != chdName }
+        lines.append(chdName)
+        lines.sort { NameTags(fileName: $0).disc ?? 0 < NameTags(fileName: $1).disc ?? 0 }
+        try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
+        removeAppleDouble(of: url)
+        return playlist
+    }
+
+    private static func nextNumberedFolder(in root: URL, base: String) -> String {
+        let used = Set(((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).compactMap(Int.init))
+        let next = (2...999).first { !used.contains($0) } ?? 999
+        return relative(base, String(format: "%02d", next))
+    }
+}

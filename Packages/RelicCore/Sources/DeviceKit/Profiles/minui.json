@@ -1,0 +1,52 @@
+{
+  "id": "minui",
+  "name": "MinUI",
+  "devices": "Miyoo, Anbernic, TrimUI…",
+  "markers": [
+    ".system"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "Roms/Game Boy (GB)",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "Roms/Game Boy Color (GBC)",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "Roms/Game Boy Advance (GBA)",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "Roms/Nintendo Entertainment System (FC)",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "Roms/Super Nintendo Entertainment System (SFC)",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "Roms/Sega Genesis (MD)",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "Roms/Sega Game Gear (GG)",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "Roms/Sega Master System (SMS)",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "Roms/TurboGrafx-16 (PCE)",
+      "transform": "copy"
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "Roms/Sony PlayStation (PS)",
+      "transform": "chd",
+      "playlist": true
+    }
+  },
+  "verified": false
+}

@@ -15,6 +15,8 @@ struct ContentView: View {
                 TransfersView()
             } else if model.showsCollection {
                 CollectionView()
+            } else if let device = model.selectedDevice {
+                DeviceView(device: device)
             } else {
                 browser
             }

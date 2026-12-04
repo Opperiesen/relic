@@ -14,6 +14,20 @@ struct SidebarView: View {
                     .badge(model.transfers.activeCount)
                     .tag(AppModel.transfersTag)
             }
+            if !model.devices.devices.isEmpty {
+                Section("Devices") {
+                    ForEach(model.devices.devices) { device in
+                        Label {
+                            Text(device.name)
+                        } icon: {
+                            Image(systemName: model.devices.mounted[device.id] == nil ? "sdcard" : "sdcard.fill")
+                                .foregroundStyle(model.devices.mounted[device.id] == nil ? Color.secondary : Color.teal)
+                        }
+                        .badge(model.devices.files(of: device).count { model.devices.status(of: $0, on: device) == .toCopy })
+                        .tag(AppModel.devicePrefix + device.id)
+                    }
+                }
+            }
             if !model.pinned.isEmpty {
                 Section("Pinned") {
                     ForEach(model.pinned, id: \.self) { path in

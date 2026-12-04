@@ -109,6 +109,15 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 4. Manifeste par appareil (ce que Relic a copié), copie incrémentale en ajout seul, retrait explicite
 5. « Télécharger et copier sur… » : enchaîne téléchargement → conversion → copie
 
+**Résultats (4 déc. 2026)** — J6 fait :
+- `DeviceKit` : 10 profils JSON (Onion, MinUI, Batocera / Knulli, ArkOS, EmuDeck, MiSTer, OPL, EverDrive GBA, FXPak, GDEMU), tous `verified: false` tant que personne ne les a vérifiés sur le matériel. Clés = chemins de dossiers Minerva
+- Transformations : copie du .zip, dézip, CHD via `chdman` (`brew install rom-tools`, `createcd` pour BIN/CUE, `createdvd` pour ISO), playlist `.m3u` pour les multi-disques
+- Manifeste sur l'appareil (`.relic/manifest.json`) : Relic ne supprime que ce qu'il a copié, et seulement sur demande
+- Les fichiers `._` qu'macOS écrit sur exFAT sont supprimés après chaque copie (l'attribut `com.apple.provenance` est ajouté à tout nouveau fichier, on ne peut pas l'éviter)
+- GDEMU marqué non pris en charge : il lit GDI/CDI, Minerva fournit du BIN/CUE
+- Testé avec une image disque exFAT « MIYOO » + `.tmp_update` : détection au montage, copie dans `Roms/GBA/`, manifeste, éjection
+- Pas testé : conversion CHD (chdman pas installé ici), profils sur vrai matériel, muOS (pas de profil, arborescence non confirmée)
+
 ### J7 — Premier lancement, Réglages, langues · 2 jours
 1. Assistant 3 étapes (dossiers, partage, réseau)
 2. Scène `Settings` : Général, Dossiers, Réseau, Index

@@ -41,10 +41,12 @@ struct FileFilter: Equatable {
 final class AppModel {
     static let transfersTag = "relic:transfers"
     static let collectionTag = "relic:collection"
+    static let devicePrefix = "relic:device:"
 
     let indexer: CatalogIndexer
     let transfers: TransferManager
     let library: LibraryModel
+    let devices: DevicesModel
     private var store: CatalogStore { indexer.store }
 
     var collections: [CatalogFolder] = []
@@ -78,6 +80,12 @@ final class AppModel {
         transfers = try TransferManager(indexer: indexer, support: support)
         library = LibraryModel(indexer: indexer, support: support)
         transfers.folderFor = { [library] in library.localFolder(for: $0) }
+        devices = DevicesModel(library: library, transfers: transfers, store: indexer.store)
+    }
+
+    var selectedDevice: DevicesModel.Device? {
+        guard let id = sidebarSelection, id.hasPrefix(Self.devicePrefix) else { return nil }
+        return devices.devices.first { Self.devicePrefix + $0.id == id }
     }
 
     var showsCollection: Bool { sidebarSelection == Self.collectionTag }
@@ -131,11 +139,12 @@ final class AppModel {
             self.collections = try self.store.folders(in: "")
         }
         if sidebarSelection == nil { sidebarSelection = pinned.first ?? collections.first?.path }
+        devices.start()
         await library.scanAll()
     }
 
     func open(_ path: String) async {
-        guard path != Self.transfersTag, path != Self.collectionTag else { return }
+        guard path != Self.transfersTag, path != Self.collectionTag, !path.hasPrefix(Self.devicePrefix) else { return }
         searchText = ""
         searchResults = nil
         selection = []
@@ -213,6 +222,7 @@ final class AppModel {
         do {
             try await work()
         } catch is CancellationError {
+        } catch let error as URLError where error.code == .cancelled {
         } catch {
             self.error = error.localizedDescription
         }
