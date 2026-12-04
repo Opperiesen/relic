@@ -81,6 +81,14 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 4. Liaison d'interface (`outgoing_interfaces` / `listen_interfaces`) + coupure via `NWPathMonitor`
 5. Persistance des resume data : relancer l'app reprend tout sans re-vérifier
 
+**Résultats (4 déc. 2026)** — J4 fait :
+- Façade : plusieurs fichiers par torrent (une seule session libtorrent, priorités par fichier), chemin absolu par fichier, `.part` renommé à la fin, pause, reprise via fichiers `.resume`
+- `TransferManager` : 3 téléchargements simultanés, seed jusqu'au ratio 1,0 **par torrent** (unité de libtorrent), liste persistée dans `transfers.json`
+- Barre des menus, Dock masqué fenêtre fermée si quelque chose tourne, anti-veille IOKit, notifications, liaison d'interface + coupure via `NWPathMonitor`
+- Testé dans l'app : Wario Land 4 téléchargé, renommé, rangé dans `Nintendo - Game Boy Advance/`, puis en seed ; fenêtre fermée → l'app reste en vie sans icône Dock
+- Les morceaux partagés avec d'autres fichiers vont dans un dossier caché `.relic-parts/` du dossier système
+- Dossier de destination par défaut `~/Games/Relic/<système>` (réglable en J7)
+
 ### J5 — LibraryKit · 2 jours
 1. Scan des dossiers par système, correspondance nom + taille avec l'index
 2. Hash à la demande (CRC32 / SHA-1) comparé à la page `/rom`

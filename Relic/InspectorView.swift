@@ -24,6 +24,7 @@ struct InspectorView: View {
 }
 
 private struct FileDetails: View {
+    @Environment(AppModel.self) private var model
     let file: CatalogFile
     let rom: RomPage?
 
@@ -51,6 +52,12 @@ private struct FileDetails: View {
                 } else if file.romId != nil {
                     ProgressView().frame(maxWidth: .infinity)
                 }
+            }
+            Section {
+                Button("Download", systemImage: "arrow.down.circle") { Task { await model.download([file]) } }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(file.romId == nil)
+                    .frame(maxWidth: .infinity)
             }
         }
         .formStyle(.grouped)

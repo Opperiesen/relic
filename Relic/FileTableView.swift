@@ -27,6 +27,12 @@ struct FileTableView: View {
             .width(min: 70, ideal: 90)
         }
         .contextMenu(forSelectionType: Row.ID.self) { ids in
+            let files = model.rows.filter { ids.contains($0.id) }.compactMap(\.file)
+            if !files.isEmpty {
+                Button(files.count == 1 ? "Download" : "Download \(files.count) Files") {
+                    Task { await model.download(files) }
+                }
+            }
             if ids.count == 1, case .folder(let folder) = model.rows.first(where: { $0.id == ids.first }) {
                 Button(model.pinned.contains(folder.path) ? "Unpin" : "Pin for offline index") {
                     model.togglePin(folder.path)

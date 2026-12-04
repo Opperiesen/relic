@@ -37,7 +37,10 @@ struct FileFilter: Equatable {
 
 @MainActor @Observable
 final class AppModel {
+    static let transfersTag = "relic:transfers"
+
     let indexer: CatalogIndexer
+    let transfers: TransferManager
     private var store: CatalogStore { indexer.store }
 
     var collections: [CatalogFolder] = []
@@ -66,6 +69,19 @@ final class AppModel {
         indexer = CatalogIndexer(
             store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
             torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
+        transfers = try TransferManager(indexer: indexer, support: support)
+    }
+
+    var showsTransfers: Bool { sidebarSelection == Self.transfersTag }
+
+    var selectedFiles: [CatalogFile] {
+        rows.filter { selection.contains($0.id) }.compactMap(\.file)
+    }
+
+    func download(_ files: [CatalogFile]) async {
+        await run(files.count == 1 ? "Adding \(files[0].name)…" : "Adding \(files.count) files…") {
+            for file in files { try await self.transfers.download(file) }
+        }
     }
 
     var rows: [Row] {
@@ -97,6 +113,7 @@ final class AppModel {
     }
 
     func open(_ path: String) async {
+        guard path != Self.transfersTag else { return }
         searchText = ""
         searchResults = nil
         selection = []

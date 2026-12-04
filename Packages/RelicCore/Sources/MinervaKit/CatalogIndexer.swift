@@ -32,13 +32,19 @@ public struct CatalogIndexer: Sendable {
         guard let romId = files.first(where: { $0.romId != nil })?.romId else { return nil }
 
         let rom = try await client.rom(id: romId)
+        let local = try await torrentFile(for: rom)
+        try store.apply(torrent: rom.torrents, files: TorrentFileList.parse(Data(contentsOf: local)))
+        return local
+    }
+
+    /// The `.torrent` holding that file, downloaded once into the cache.
+    public func torrentFile(for rom: RomPage) async throws -> URL {
         let local = localURL(for: rom.torrents)
         if !FileManager.default.fileExists(atPath: local.path) {
             let data = try await client.data(rom.torrentURL)
             try FileManager.default.createDirectory(at: torrentCache, withIntermediateDirectories: true)
             try data.write(to: local, options: .atomic)
         }
-        try store.apply(torrent: rom.torrents, files: TorrentFileList.parse(Data(contentsOf: local)))
         return local
     }
 
