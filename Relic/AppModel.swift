@@ -42,6 +42,7 @@ final class AppModel {
     static let transfersTag = "relic:transfers"
     static let collectionTag = "relic:collection"
     static let devicePrefix = "relic:device:"
+    static let platformPrefix = "relic:platform:"
 
     let indexer: CatalogIndexer
     let transfers: TransferManager
@@ -65,6 +66,12 @@ final class AppModel {
     var searchText = ""
     private var searchResults: [CatalogFile]?
     private var searchTask: Task<Void, Never>?
+
+    /// The console page: one entry per game, best release first (see GameCatalog).
+    private(set) var games: [Game] = []
+    var gameSearch = ""
+    var gamePath: [Game.ID] = []
+    var preferences = GamePreferences.system
 
     var selection: Set<Row.ID> = []
     var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded")
@@ -92,6 +99,40 @@ final class AppModel {
     }
 
     var showsCollection: Bool { sidebarSelection == Self.collectionTag }
+
+    var platform: Platform? {
+        guard let id = sidebarSelection, id.hasPrefix(Self.platformPrefix) else { return nil }
+        return Platform.all.first { Self.platformPrefix + $0.id == id }
+    }
+
+    var visibleGames: [Game] {
+        let query = gameSearch.trimmingCharacters(in: .whitespaces)
+        return query.isEmpty ? games : games.filter { GameCatalog.matches($0, query: query) }
+    }
+
+    func game(_ id: Game.ID) -> Game? { games.first { $0.id == id } }
+
+    /// Every file of the release is in the user's games folder.
+    func owns(_ release: Release) -> Bool {
+        release.files.allSatisfy { if case .owned = library.status[$0.path] { true } else { false } }
+    }
+
+    /// Lists the console's Minerva folders (cached for a week) and groups their files into games.
+    func load(_ platform: Platform) async {
+        UserDefaults.standard.set(platform.id, forKey: "lastPlatform")
+        games = []
+        gameSearch = ""
+        gamePath = []
+        await run(String(localized: "Loading \(platform.name)…")) {
+            var files: [CatalogFile] = []
+            for folder in platform.folders {
+                try await self.indexer.refresh(folder)
+                files += try self.store.files(in: folder)
+            }
+            guard self.platform == platform else { return }
+            self.games = GameCatalog.games(from: files, platform: platform, preferences: self.preferences)
+        }
+    }
 
     /// Opens a system folder showing only what the collection lacks.
     func showMissing(in path: String) async {
@@ -142,12 +183,15 @@ final class AppModel {
             try await self.indexer.refresh("")
             self.collections = try self.store.folders(in: "")
         }
-        if sidebarSelection == nil { sidebarSelection = pinned.first ?? collections.first?.path }
+        if sidebarSelection == nil {
+            sidebarSelection = Self.platformPrefix + (UserDefaults.standard.string(forKey: "lastPlatform") ?? "gba")
+        }
         devices.start()
         await library.scanAll()
     }
 
     func open(_ path: String) async {
+        if let platform { return await load(platform) }
         guard path != Self.transfersTag, path != Self.collectionTag, !path.hasPrefix(Self.devicePrefix) else { return }
         searchText = ""
         searchResults = nil

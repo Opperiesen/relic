@@ -92,6 +92,56 @@ public enum GameCatalog {
         }
     }
 
+    /// Box art candidates from libretro-thumbnails, best release first: those images are named
+    /// after the No-Intro / Redump file (or the arcade title), with `&*/:`<>?\|` replaced by `_`.
+    public static func coverURLs(for game: Game, on platform: Platform) -> [URL] {
+        let base = URL(string: "https://raw.githubusercontent.com/libretro-thumbnails")!
+            .appending(path: platform.thumbnailRepo).appending(path: "master/Named_Boxarts")
+        let names = game.releases.prefix(4).map { release -> String in
+            let file = release.files[0].name
+            if platform.isArcade { return arcade.games[file.replacing(/\.zip$/, with: "")]?.title ?? file }
+            return file.lastIndex(of: ".").map { String(file[..<$0]) } ?? file
+        }
+        return names.map { name in
+            base.appending(path: String(name.map { "&*/:`<>?\\|".contains($0) ? "_" : $0 }) + ".png")
+        }
+    }
+
+    /// Whether a game matches what the user typed: every word starts a word of one of its titles
+    /// (any edition, French or English alias), accents ignored, one typo allowed in words of 4+ letters.
+    public static func matches(_ game: Game, query: String) -> Bool {
+        let titles = Set(game.releases.map(\.title)).map(words)
+        return searchQueries(for: query).contains { q in
+            let wanted = words(q)
+            return titles.contains { title in
+                wanted.allSatisfy { w in title.contains { word in word.hasPrefix(w) || isTypo(w, of: word) } }
+            }
+        }
+    }
+
+    /// One substitution, insertion or deletion away from the start of `word`:
+    /// "pokemno" → "pokemon", "emerad" → "emeraude".
+    static func isTypo(_ typed: String, of word: String) -> Bool {
+        guard typed.count >= 4 else { return false }
+        return (typed.count - 1...typed.count + 1).contains { n in
+            n <= word.count && distance(Array(typed), Array(word.prefix(n))) <= 1
+        }
+    }
+
+    static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        var row = Array(0...b.count)
+        for i in a.indices {
+            var diagonal = row[0]
+            row[0] = i + 1
+            for j in b.indices {
+                let above = row[j + 1]
+                row[j + 1] = min(above + 1, row[j] + 1, diagonal + (a[i] == b[j] ? 0 : 1))
+                diagonal = above
+            }
+        }
+        return row[b.count]
+    }
+
     /// "Legend of Zelda, The - The Minish Cap" → "The Legend of Zelda: The Minish Cap".
     public static func displayTitle(_ raw: String) -> String {
         var parts = raw.components(separatedBy: " - ")
@@ -158,7 +208,7 @@ public enum GameCatalog {
             let zip = file.name.replacing(/\.zip$/, with: "")
             guard let entry = arcade.games[zip] else { return nil }
             let lower = entry.title.lowercased()
-            guard !["bootleg", "hack", "prototype"].contains(where: lower.contains) else { return nil }
+            guard !["bootleg", "hack", "prototype", "input test", "test suite"].contains(where: lower.contains) else { return nil }
             // A clone under another name is a hack or a rename ("Hangly-Man" of "Puck Man"): only regional sets stay.
             // ponytail: so Pac-Man shows as its parent "Puck Man"; add an arcade alias table if that bothers someone.
             let parent = entry.parent.flatMap { arcade.games[$0] }

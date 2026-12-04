@@ -135,6 +135,16 @@
         }
       }
     },
+    "%lld games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jeux"
+          }
+        }
+      }
+    },
     "%lld games to copy": {
       "localizations": {
         "fr": {
@@ -275,6 +285,16 @@
         }
       }
     },
+    "Advanced mode": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode avancé"
+          }
+        }
+      }
+    },
     "All interfaces": {
       "localizations": {
         "fr": {
@@ -291,6 +311,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apparence"
+          }
+        }
+      }
+    },
+    "Arcade": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arcade"
+          }
+        }
+      }
+    },
+    "Asia": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asie"
+          }
+        }
+      }
+    },
+    "Australia": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Australie"
           }
         }
       }
@@ -601,6 +651,16 @@
         }
       }
     },
+    "Europe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Europe"
+          }
+        }
+      }
+    },
     "Failed": {
       "localizations": {
         "fr": {
@@ -681,6 +741,16 @@
         }
       }
     },
+    "France": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "France"
+          }
+        }
+      }
+    },
     "Game": {
       "localizations": {
         "fr": {
@@ -711,12 +781,32 @@
         }
       }
     },
+    "Germany": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allemagne"
+          }
+        }
+      }
+    },
     "Hide demos, betas and prototypes": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Masquer démos, bêtas et prototypes"
+          }
+        }
+      }
+    },
+    "In my collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans ma collection"
           }
         }
       }
@@ -771,12 +861,42 @@
         }
       }
     },
+    "Italy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italie"
+          }
+        }
+      }
+    },
+    "Japan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japon"
+          }
+        }
+      }
+    },
     "Kept low on purpose: Minerva is run by volunteers. Applies the next time Relic opens.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Volontairement bas : Minerva est géré par des bénévoles. S’applique au prochain lancement de Relic."
+          }
+        }
+      }
+    },
+    "Korea": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corée"
           }
         }
       }
@@ -851,6 +971,16 @@
         }
       }
     },
+    "Loading %@…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de %@…"
+          }
+        }
+      }
+    },
     "Loading collections…": {
       "localizations": {
         "fr": {
@@ -887,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Minerva"
+          }
+        }
+      }
+    },
+    "Minerva didn’t answer. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minerva ne répond pas. Réessaie dans un instant."
           }
         }
       }
@@ -1007,6 +1147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun dossier pour l’instant"
+          }
+        }
+      }
+    },
+    "No games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun jeu"
           }
         }
       }
@@ -1147,6 +1297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autre taille"
+          }
+        }
+      }
+    },
+    "Other versions (%lld)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres versions (%lld)"
           }
         }
       }
@@ -1371,6 +1531,16 @@
         }
       }
     },
+    "Relic shares this game with others while it’s open, as others did for you.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relic partage ce jeu avec les autres tant qu'il est ouvert, comme d'autres l'ont fait pour toi."
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "fr": {
@@ -1477,6 +1647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher dans Minerva"
+          }
+        }
+      }
+    },
+    "Search a game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher un jeu"
           }
         }
       }
@@ -1591,6 +1771,16 @@
         }
       }
     },
+    "Shows every Minerva collection (TOSEC, MAME…) and every file, for collectors.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre toutes les collections Minerva (TOSEC, MAME…) et chaque fichier, pour les collectionneurs."
+          }
+        }
+      }
+    },
     "Simultaneous downloads: %lld": {
       "localizations": {
         "fr": {
@@ -1621,6 +1811,16 @@
         }
       }
     },
+    "Spain": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espagne"
+          }
+        }
+      }
+    },
     "Status": {
       "localizations": {
         "fr": {
@@ -1637,6 +1837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Système"
+          }
+        }
+      }
+    },
+    "This game also needs the %@.zip BIOS file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeu a aussi besoin du fichier BIOS %@.zip."
           }
         }
       }
@@ -1677,6 +1887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transferts"
+          }
+        }
+      }
+    },
+    "USA": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "États-Unis"
           }
         }
       }
@@ -1777,6 +1997,16 @@
         }
       }
     },
+    "Version picked for you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version choisie pour toi"
+          }
+        }
+      }
+    },
     "When the window is closed": {
       "localizations": {
         "fr": {
@@ -1803,6 +2033,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Par quel réseau passent les transferts ?"
+          }
+        }
+      }
+    },
+    "World": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monde"
           }
         }
       }

@@ -17,6 +17,8 @@ struct ContentView: View {
                 CollectionView()
             } else if let device = model.selectedDevice {
                 DeviceView(device: device)
+            } else if let platform = model.platform {
+                ConsoleView(platform: platform).overlay(alignment: .bottom) { StatusBar() }
             } else {
                 browser
             }

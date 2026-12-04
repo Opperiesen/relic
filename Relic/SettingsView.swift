@@ -27,6 +27,7 @@ enum Appearance {
 private struct GeneralSettings: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("notifyOnComplete") private var notify = true
+    @AppStorage("advancedMode") private var advanced = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var language = (UserDefaults.standard.array(forKey: "AppleLanguages") as? [String])?.first.flatMap { ["fr", "en"].contains(String($0.prefix(2))) ? String($0.prefix(2)) : nil } ?? "system"
@@ -60,6 +61,10 @@ private struct GeneralSettings: View {
                 }
             if let loginError { Text(loginError).font(.caption).foregroundStyle(.orange) }
             Toggle("Notify when a download finishes", isOn: $notify)
+            Toggle(isOn: $advanced) {
+                Text("Advanced mode")
+                Text("Shows every Minerva collection (TOSEC, MAME…) and every file, for collectors.")
+            }
             LabeledContent("When the window is closed") {
                 Text("Relic keeps seeding from the menu bar while transfers run, and quits otherwise.")
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
