@@ -137,6 +137,15 @@ public final class CatalogStore: Sendable {
         try db.read { try CatalogFolder.filter(Column("parent") == path).order(Column("name").collating(.nocase)).fetchAll($0) }
     }
 
+    /// Indexed folders with that exact name, e.g. every "Nintendo - Game Boy Advance".
+    public func folders(named name: String) throws -> [CatalogFolder] {
+        try db.read { try CatalogFolder.filter(Column("name") == name).fetchAll($0) }
+    }
+
+    public func folder(at path: String) throws -> CatalogFolder? {
+        try db.read { try CatalogFolder.fetchOne($0, key: path) }
+    }
+
     public func files(in path: String) throws -> [CatalogFile] {
         try db.read { try CatalogFile.filter(Column("folder") == path).order(Column("name").collating(.nocase)).fetchAll($0) }
     }

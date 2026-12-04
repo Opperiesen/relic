@@ -1,0 +1,177 @@
+import Foundation
+import LibraryKit
+import MinervaKit
+import Observation
+
+/// The user's collection: one local folder per Minerva system folder, compared by name + size.
+@MainActor @Observable
+final class LibraryModel {
+    struct System: Identifiable {
+        var id: String { path }
+        /// Catalog folder, e.g. "No-Intro/Nintendo - Game Boy Advance".
+        let path: String
+        let local: URL
+        var total = 0
+        var owned = 0
+        var mismatched = 0
+        var verified = 0
+        var unknown = 0
+        var name: String { path.split(separator: "/").last.map(String.init) ?? path }
+        var collection: String { path.split(separator: "/").first.map(String.init) ?? "" }
+        var missing: Int { total - owned }
+        var fraction: Double { total > 0 ? Double(owned) / Double(total) : 0 }
+    }
+
+    struct Verification: Codable { let size: Int64; let ok: Bool }
+
+    private let indexer: CatalogIndexer
+    private let verifiedFile: URL
+    private var watchers: [String: DispatchSourceFileSystemObject] = [:]
+
+    private(set) var systems: [System] = []
+    /// By `CatalogFile.path`, for every scanned system.
+    private(set) var status: [String: SystemMatch.Status] = [:]
+    private(set) var verifications: [String: Verification] = [:] {
+        didSet { try? JSONEncoder().encode(verifications).write(to: verifiedFile, options: .atomic) }
+    }
+    private(set) var progress: String?
+
+    /// Filter applied to totals ("Europe + USA, no demos").
+    var filter = FileFilter() { didSet { recount() } }
+    private var matches: [String: (catalog: [CatalogFile], match: SystemMatch)] = [:]
+
+    /// Catalog folder path → local folder path, set by the user.
+    private var folders: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: "systemFolders") as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "systemFolders") }
+    }
+
+    var downloadRoot: URL {
+        UserDefaults.standard.url(forKey: "downloadRoot")
+            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Games/Relic")
+    }
+
+    init(indexer: CatalogIndexer, support: URL) {
+        self.indexer = indexer
+        verifiedFile = support.appending(path: "verified.json")
+        if let data = try? Data(contentsOf: verifiedFile) {
+            verifications = (try? JSONDecoder().decode([String: Verification].self, from: data)) ?? [:]
+        }
+    }
+
+    /// Where files of that catalog folder live (and are downloaded to).
+    func localFolder(for path: String) -> URL {
+        if let mapped = folders[path] { return URL(filePath: mapped) }
+        return downloadRoot.appending(path: path.split(separator: "/").last.map(String.init) ?? path)
+    }
+
+    func setLocalFolder(_ url: URL, for path: String) async {
+        folders[path] = url.path
+        await scan(path)
+    }
+
+    /// Maps a picked folder to the indexed Minerva folder with the same name. Returns false if none or several match.
+    func addFolder(_ url: URL) async -> Bool {
+        let candidates = (try? indexer.store.folders(named: url.lastPathComponent)) ?? []
+        guard candidates.count == 1 else { return false }
+        await setLocalFolder(url, for: candidates[0].path)
+        return true
+    }
+
+    /// Mapped folders plus sub-folders of the download root named like an indexed Minerva folder.
+    func scanAll() async {
+        var paths = Set(folders.keys)
+        let root = (try? FileManager.default.contentsOfDirectory(at: downloadRoot, includingPropertiesForKeys: nil,
+                                                                  options: .skipsHiddenFiles)) ?? []
+        for dir in root {
+            let named = (try? indexer.store.folders(named: dir.lastPathComponent)) ?? []
+            if named.count == 1 { paths.insert(named[0].path) }
+        }
+        for path in paths.sorted() { await scan(path) }
+    }
+
+    func scan(_ path: String) async {
+        let local = localFolder(for: path)
+        progress = "Scanning \(local.lastPathComponent)…"
+        defer { progress = nil }
+        do {
+            // Exact sizes need the folder's listing and torrent.
+            try await indexer.refresh(path)
+            if try indexer.store.files(in: path).contains(where: { $0.size == nil }) {
+                try await indexer.loadTorrent(for: path)
+            }
+            let catalog = try indexer.store.files(in: path)
+            let files = (try? LibraryScanner.scan(local)) ?? []
+            let match = SystemMatch(catalog: catalog, local: files)
+            matches[path] = (catalog, match)
+            status.merge(match.status) { _, new in new }
+            watch(path, local)
+            recount()
+        } catch {
+            progress = nil
+        }
+    }
+
+    /// Hashes the local file and compares with Minerva's CRC32 + SHA-1.
+    func verify(_ file: CatalogFile) async -> Bool? {
+        guard case .owned(let url) = status[file.path], let romId = file.romId,
+              let rom = try? await indexer.client.rom(id: romId) else { return nil }
+        let ok = await Task.detached { (try? FileHasher.verify(url, against: rom)) ?? false }.value
+        verifications[url.path] = Verification(size: rom.size, ok: ok)
+        recount()
+        return ok
+    }
+
+    func verifyAll(_ system: System) async {
+        let owned = (matches[system.path]?.catalog ?? []).filter {
+            if case .owned(let url) = status[$0.path] { return verifications[url.path] == nil }
+            return false
+        }
+        for (i, file) in owned.enumerated() {
+            progress = "Verifying \(system.name) · \(i + 1)/\(owned.count)"
+            _ = await verify(file)
+        }
+        progress = nil
+    }
+
+    func verification(of file: CatalogFile) -> Bool? {
+        guard case .owned(let url) = status[file.path] else { return nil }
+        return verifications[url.path]?.ok
+    }
+
+    private func recount() {
+        systems = matches.keys.sorted().compactMap { path in
+            guard let (catalog, match) = matches[path] else { return nil }
+            var system = System(path: path, local: localFolder(for: path))
+            for file in catalog where filter.keeps(file) {
+                system.total += 1
+                switch match.status[file.path] {
+                case .owned(let url):
+                    system.owned += 1
+                    if verifications[url.path]?.ok == true { system.verified += 1 }
+                case .mismatch: system.mismatched += 1
+                default: break
+                }
+            }
+            system.unknown = match.unknown.count
+            return system
+        }
+    }
+
+    /// Rescans a folder when files appear or disappear in it (downloads, Finder).
+    private func watch(_ path: String, _ local: URL) {
+        guard watchers[path] == nil else { return }
+        let fd = open(local.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
+        source.setEventHandler { [weak self] in
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(500))
+                await self?.scan(path)
+            }
+        }
+        source.setCancelHandler { close(fd) }
+        source.resume()
+        watchers[path] = source
+    }
+}

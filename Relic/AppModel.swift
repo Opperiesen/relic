@@ -27,6 +27,8 @@ struct FileFilter: Equatable {
     /// Empty = every region.
     var regions: Set<String> = ["Europe", "USA", "World"]
     var hidePreRelease = true
+    /// Applied by AppModel (needs the collection), not by `keeps`.
+    var missingOnly = false
 
     func keeps(_ file: CatalogFile) -> Bool {
         let tags = file.tags
@@ -38,9 +40,11 @@ struct FileFilter: Equatable {
 @MainActor @Observable
 final class AppModel {
     static let transfersTag = "relic:transfers"
+    static let collectionTag = "relic:collection"
 
     let indexer: CatalogIndexer
     let transfers: TransferManager
+    let library: LibraryModel
     private var store: CatalogStore { indexer.store }
 
     var collections: [CatalogFolder] = []
@@ -53,7 +57,9 @@ final class AppModel {
     private var folders: [CatalogFolder] = []
     private var files: [CatalogFile] = []
 
-    var filter = FileFilter()
+    var filter = FileFilter() {
+        didSet { library.filter = filter }
+    }
     var searchText = ""
     private var searchResults: [CatalogFile]?
     private var searchTask: Task<Void, Never>?
@@ -70,6 +76,16 @@ final class AppModel {
             store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
             torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
         transfers = try TransferManager(indexer: indexer, support: support)
+        library = LibraryModel(indexer: indexer, support: support)
+        transfers.folderFor = { [library] in library.localFolder(for: $0) }
+    }
+
+    var showsCollection: Bool { sidebarSelection == Self.collectionTag }
+
+    /// Opens a system folder showing only what the collection lacks.
+    func showMissing(in path: String) async {
+        filter.missingOnly = true
+        sidebarSelection = path
     }
 
     var showsTransfers: Bool { sidebarSelection == Self.transfersTag }
@@ -85,8 +101,13 @@ final class AppModel {
     }
 
     var rows: [Row] {
-        if let searchResults { return searchResults.filter(filter.keeps).map(Row.file) }
-        return folders.map(Row.folder) + files.filter(filter.keeps).map(Row.file)
+        let keep: (CatalogFile) -> Bool = { [filter, library] file in
+            guard filter.keeps(file) else { return false }
+            if filter.missingOnly, case .owned = library.status[file.path] { return false }
+            return true
+        }
+        if let searchResults { return searchResults.filter(keep).map(Row.file) }
+        return folders.map(Row.folder) + files.filter(keep).map(Row.file)
     }
 
     var title: String {
@@ -110,10 +131,11 @@ final class AppModel {
             self.collections = try self.store.folders(in: "")
         }
         if sidebarSelection == nil { sidebarSelection = pinned.first ?? collections.first?.path }
+        await library.scanAll()
     }
 
     func open(_ path: String) async {
-        guard path != Self.transfersTag else { return }
+        guard path != Self.transfersTag, path != Self.collectionTag else { return }
         searchText = ""
         searchResults = nil
         selection = []

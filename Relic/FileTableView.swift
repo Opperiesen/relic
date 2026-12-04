@@ -18,6 +18,10 @@ struct FileTableView: View {
                     .foregroundStyle(.secondary)
             }
             .width(min: 70, ideal: 110)
+            TableColumn("Status") { row in
+                if let file = row.file { StatusLabel(file: file) }
+            }
+            .width(min: 90, ideal: 120)
             TableColumn("Size") { row in
                 Text(row.sizeText)
                     .monospacedDigit()
@@ -34,6 +38,7 @@ struct FileTableView: View {
                 }
             }
             if ids.count == 1, case .folder(let folder) = model.rows.first(where: { $0.id == ids.first }) {
+                Button("Set Local Folder…") { pickLocalFolder(for: folder.path, library: model.library) }
                 Button(model.pinned.contains(folder.path) ? "Unpin" : "Pin for offline index") {
                     model.togglePin(folder.path)
                 }
@@ -48,6 +53,53 @@ struct FileTableView: View {
             }
         }
     }
+}
+
+/// Owned / different size / missing, or the transfer state when it's being downloaded.
+struct StatusLabel: View {
+    @Environment(AppModel.self) private var model
+    let file: CatalogFile
+
+    var body: some View {
+        let (text, color) = describe()
+        Label(text, systemImage: "circle.fill")
+            .labelStyle(StatusDotStyle(color: color))
+            .foregroundStyle(color)
+    }
+
+    private func describe() -> (String, Color) {
+        if let t = model.transfers.transfers.first(where: { $0.romId == file.romId }),
+           t.state == .downloading || t.state == .queued {
+            return (t.state == .queued ? "Queued" : "\(Int(t.fraction * 100)) %", .secondary)
+        }
+        switch model.library.status[file.path] {
+        case .owned:
+            return model.library.verification(of: file) == false ? ("Bad hash", .red) : ("Owned", .teal)
+        case .mismatch: return ("Other size", .orange)
+        case .missing: return ("Missing", .orange)
+        case nil: return ("", .secondary)
+        }
+    }
+}
+
+private struct StatusDotStyle: LabelStyle {
+    let color: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon.font(.system(size: 6))
+            configuration.title
+        }
+    }
+}
+
+@MainActor
+func pickLocalFolder(for path: String, library: LibraryModel) {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.canChooseFiles = false
+    panel.message = "Choose where your \(path.split(separator: "/").last ?? "") files are."
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    Task { await library.setLocalFolder(url, for: path) }
 }
 
 extension Row {

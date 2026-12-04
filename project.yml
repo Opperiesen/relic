@@ -16,6 +16,8 @@ targets:
         product: MinervaKit
       - package: RelicCore
         product: TorrentEngine
+      - package: RelicCore
+        product: LibraryKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.opperiesen.relic

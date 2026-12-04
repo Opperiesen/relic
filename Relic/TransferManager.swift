@@ -48,9 +48,10 @@ final class TransferManager {
 
     var maxActive: Int { max(1, UserDefaults.standard.integer(forKey: "maxActive").nonZero ?? 3) }
     var ratioGoal: Double { UserDefaults.standard.object(forKey: "ratioGoal") as? Double ?? 1.0 }
-    var downloadRoot: URL {
-        UserDefaults.standard.url(forKey: "downloadRoot")
-            ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Games/Relic")
+    /// Local folder for a catalog folder path (the collection's mapping).
+    var folderFor: @MainActor (String) -> URL = { path in
+        FileManager.default.homeDirectoryForCurrentUser.appending(path: "Games/Relic")
+            .appending(path: path.split(separator: "/").last.map(String.init) ?? path)
     }
     var boundInterface: String? {
         didSet {
@@ -99,8 +100,9 @@ final class TransferManager {
         guard let romId = file.romId, !transfers.contains(where: { $0.romId == romId && $0.state != .failed }) else { return }
         let rom = try await indexer.client.rom(id: romId)
         let torrent = try await indexer.torrentFile(for: rom)
-        let system = rom.fullPath.split(separator: "/").dropLast().last.map(String.init) ?? rom.console
-        let destination = downloadRoot.appending(path: system).appending(path: rom.fileName)
+        let folderPath = rom.fullPath.split(separator: "/").dropFirst().dropLast().joined(separator: "/")
+        let system = folderPath.split(separator: "/").last.map(String.init) ?? rom.console
+        let destination = folderFor(folderPath).appending(path: rom.fileName)
         transfers.removeAll { $0.romId == romId }
         transfers.append(Transfer(romId: romId, name: rom.fileName, system: system, torrentFile: torrent.path,
                                   fileIndex: rom.soId, destination: destination.path, size: rom.size, state: .queued))

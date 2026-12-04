@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "MinervaKit", targets: ["MinervaKit"]),
         .library(name: "TorrentEngine", targets: ["TorrentEngine"]),
+        .library(name: "LibraryKit", targets: ["LibraryKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
@@ -18,6 +19,9 @@ let package = Package(
             dependencies: ["MinervaKit"],
             resources: [.copy("Fixtures")]
         ),
+
+        .target(name: "LibraryKit", dependencies: ["MinervaKit"]),
+        .testTarget(name: "LibraryKitTests", dependencies: ["LibraryKit"]),
 
         // Built by scripts/build-libtorrent.sh (not committed).
         .binaryTarget(name: "RelicTorrent", path: "Vendor/RelicTorrent.xcframework"),
