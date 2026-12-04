@@ -3,6 +3,7 @@ import SwiftUI
 struct TransfersView: View {
     @Environment(AppModel.self) private var model
     private var manager: TransferManager { model.transfers }
+    @AppStorage("advancedMode") private var advanced = false
 
     var body: some View {
         List {
@@ -12,7 +13,7 @@ struct TransfersView: View {
                     .foregroundStyle(.orange)
             }
             section(String(localized: "Downloading"), [.downloading, .queued, .paused, .failed])
-            section(manager.ratioGoal > 0 ? String(localized: "Seeding · goal ratio \(manager.ratioGoal.formatted())") : String(localized: "Seeding"), [.seeding])
+            section(advanced && manager.ratioGoal > 0 ? String(localized: "Seeding · goal ratio \(manager.ratioGoal.formatted())") : String(localized: "Seeding"), [.seeding])
             section(String(localized: "Done"), [.done])
         }
         .overlay {
@@ -22,7 +23,9 @@ struct TransfersView: View {
             }
         }
         .navigationTitle("Transfers")
-        .navigationSubtitle("↓ \(rate(manager.downloadRate)) · ↑ \(rate(manager.uploadRate)) · ratio \(manager.globalRatio.formatted(.number.precision(.fractionLength(2))))")
+        .navigationSubtitle(advanced
+            ? "↓ \(rate(manager.downloadRate)) · ↑ \(rate(manager.uploadRate)) · ratio \(manager.globalRatio.formatted(.number.precision(.fractionLength(2))))"
+            : "↓ \(rate(manager.downloadRate)) · ↑ \(rate(manager.uploadRate))")
         .toolbar {
             ToolbarItem { InterfaceMenu() }
             ToolbarItem {

@@ -4,13 +4,18 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
+    @AppStorage("advancedMode") private var advanced = false
+
     var body: some View {
         TabView {
             Tab("General", systemImage: "gearshape") { GeneralSettings() }
             Tab("Games", systemImage: "gamecontroller") { GamesSettings() }
             Tab("Folders", systemImage: "folder") { FolderSettings() }
-            Tab("Network", systemImage: "network") { NetworkSettings() }
-            Tab("Index", systemImage: "list.bullet.rectangle") { IndexSettings() }
+            // Ratio, ports, VPN binding and index tuning: for people who turned advanced mode on.
+            if advanced {
+                Tab("Network", systemImage: "network") { NetworkSettings() }
+                Tab("Index", systemImage: "list.bullet.rectangle") { IndexSettings() }
+            }
         }
         .frame(width: 620, height: 460)
     }

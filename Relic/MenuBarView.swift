@@ -27,7 +27,9 @@ struct MenuBarView: View {
                     ProgressView(value: t.fraction)
                 }
             }
-            LabeledContent("Ratio", value: manager.globalRatio.formatted(.number.precision(.fractionLength(2))))
+            // ponytail: "ratio" stays in advanced views; here it reads as what the user gave back.
+            Text("You gave back \(min(manager.globalRatio, 9.99).formatted(.percent.precision(.fractionLength(0)))) of what you downloaded.")
+                .font(.callout).foregroundStyle(.secondary)
             HStack {
                 Button("Pause All") { manager.pauseAll() }.disabled(manager.activeCount == 0)
                 Spacer()
