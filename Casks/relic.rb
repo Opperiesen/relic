@@ -1,4 +1,6 @@
-# Install: brew tap opperiesen/relic https://github.com/Opperiesen/relic && brew install --cask relic
+# Install: brew tap opperiesen/relic https://github.com/Opperiesen/relic
+#          brew trust --cask opperiesen/relic/relic
+#          brew install --cask relic
 # Always fetches the latest release; Sparkle updates the app afterwards.
 cask "relic" do
   version :latest

@@ -12,6 +12,7 @@ Status: early development. Roadmap: [docs/PLAN.md](docs/PLAN.md) (French).
 
 ```bash
 brew tap opperiesen/relic https://github.com/Opperiesen/relic
+brew trust --cask opperiesen/relic/relic   # Homebrew asks you to trust casks from third-party taps
 brew install --cask relic
 ```
 
