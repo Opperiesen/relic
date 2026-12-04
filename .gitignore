@@ -6,3 +6,5 @@ DerivedData/
 .swiftpm/
 Vendor/libtorrent/build/
 *.xcframework/
+.build-vendor/
+Packages/RelicCore/Vendor/
