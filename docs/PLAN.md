@@ -94,6 +94,14 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 2. Hash à la demande (CRC32 / SHA-1) comparé à la page `/rom`
 3. Surveillance FSEvents → rescan incrémental ; écran « Ma collection »
 
+**Résultats (4 déc. 2026)** — J5 fait :
+- `LibraryKit` : scan d'un dossier (sans fichiers cachés ni `.part`), correspondance nom + taille (possédé / autre taille / manquant / inconnu), CRC32 + SHA-1 en une lecture
+- Dossier local par système : choisi par l'utilisateur (« Set Local Folder… », « Add Folder… » par nom) ou, par défaut, `<downloadRoot>/<nom du système>`. Les téléchargements vont dans ce même dossier
+- Surveillance par `DispatchSource` sur chaque dossier (non récursif, comme le scan) plutôt que FSEvents
+- Colonne Statut, filtre « Manquants seulement », écran « My Collection » (compteurs, carte par système, « N missing » → liste filtrée, « Verify All »), vérification dans le panneau de détails
+- Testé dans l'app : dossier GBA détecté, 1 fichier inconnu, téléchargement reconnu tout seul, vérification CRC32 + SHA-1 OK
+- Les totaux suivent les filtres régions / pré-versions ; les fichiers « autre taille » hors filtre ne sont pas comptés
+
 ### J6 — Appareils · 4 jours
 1. Détection des montages (`NSWorkspace.didMountNotification`) + fichiers marqueurs → profil proposé
 2. Format des profils JSON (dossier par système, formats acceptés, règles dézip / numérotation / `.m3u`) + 10 profils

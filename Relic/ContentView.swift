@@ -13,6 +13,8 @@ struct ContentView: View {
         } detail: {
             if model.showsTransfers {
                 TransfersView()
+            } else if model.showsCollection {
+                CollectionView()
             } else {
                 browser
             }
@@ -75,6 +77,7 @@ private struct FilterMenu: View {
                 }
             }
             Toggle("Hide demos, betas and prototypes", isOn: $filter.hidePreRelease)
+            Toggle("Missing from my collection only", isOn: $filter.missingOnly)
         }
     }
 }

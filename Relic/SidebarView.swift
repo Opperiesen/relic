@@ -7,6 +7,9 @@ struct SidebarView: View {
         @Bindable var model = model
         List(selection: $model.sidebarSelection) {
             Section("Library") {
+                Label("My Collection", systemImage: "books.vertical")
+                    .badge(model.library.systems.reduce(0) { $0 + $1.owned })
+                    .tag(AppModel.collectionTag)
                 Label("Transfers", systemImage: "arrow.down.circle")
                     .badge(model.transfers.activeCount)
                     .tag(AppModel.transfersTag)

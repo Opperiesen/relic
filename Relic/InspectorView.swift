@@ -27,6 +27,7 @@ private struct FileDetails: View {
     @Environment(AppModel.self) private var model
     let file: CatalogFile
     let rom: RomPage?
+    @State private var verifying = false
 
     var body: some View {
         let tags = file.tags
@@ -51,6 +52,17 @@ private struct FileDetails: View {
                     LabeledContent("SHA-1") { Text(rom.sha1).monospaced().font(.caption).textSelection(.enabled) }
                 } else if file.romId != nil {
                     ProgressView().frame(maxWidth: .infinity)
+                }
+            }
+            Section("My collection") {
+                LabeledContent("Status") { StatusLabel(file: file) }
+                if case .owned(let url) = model.library.status[file.path] {
+                    LabeledContent("File") { Text(url.path).font(.caption).textSelection(.enabled) }
+                    Button(verifying ? "Verifying…" : "Verify against Minerva", systemImage: "checkmark.seal") {
+                        verifying = true
+                        Task { _ = await model.library.verify(file); verifying = false }
+                    }
+                    .disabled(verifying)
                 }
             }
             Section {
