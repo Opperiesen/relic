@@ -1657,16 +1657,6 @@
         }
       }
     },
-    "Ratio": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ratio"
-          }
-        }
-      }
-    },
     "Re-index pinned systems": {
       "localizations": {
         "fr": {
@@ -2363,6 +2353,16 @@
         }
       }
     },
+    "You gave back %@ of what you downloaded.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as rendu %@ de ce que tu as téléchargé."
+          }
+        }
+      }
+    },
     "Your console": {
       "localizations": {
         "fr": {
@@ -2448,6 +2448,9 @@
           }
         }
       }
+    },
+    "↓ %@ · ↑ %@": {
+      "shouldTranslate": false
     },
     "↓ %@ · ↑ %@ · ratio %@": {
       "localizations": {

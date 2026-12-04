@@ -207,6 +207,13 @@ Assistant matériel, « Mettre sur ma console », file « à copier », BIOS en 
 Mode avancé, partage sans jargon, test de bout en bout sur la Miyoo, release 0.2.0.
 Aussi : la fenêtre de mise à jour Sparkle affiche toute la page GitHub de la release ; lui donner des notes de version seules (description HTML dans l'appcast).
 
+**Résultats (4 déc. 2026)** — J12 fait :
+- Plus de « ratio » dans l'interface principale : la barre des menus dit « Tu as rendu 82 % de ce que tu as téléchargé » ; Transferts n'affiche le ratio qu'en mode avancé
+- Réglages › Réseau et Index visibles seulement en mode avancé
+- Notes de version : message du tag annoté (`scripts/release-notes.py`) → description HTML dans l'appcast (fenêtre Sparkle) et texte de la Release GitHub ; sans tag annoté, lien vers la Release comme avant
+- Test sur une vraie Miyoo Mini **reporté** (pas de console pour l'instant) : tous les profils restent « Pas encore testé ». À faire dès qu'une console est disponible : un jeu GBA, un jeu Neo Geo avec `neogeo.zip` (dossier `Roms/FBNEO` à confirmer), puis passer `onion.json` à `verified: true`
+
+
 ## Estimation
 
 ~21 à 25 jours de dev effectifs. J1 peut doubler si la compilation de libtorrent résiste : c'est pour ça qu'il passe en premier.
