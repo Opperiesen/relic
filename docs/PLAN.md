@@ -22,7 +22,7 @@ relic/
 └─ .github/workflows/         ci.yml, release.yml
 ```
 
-Dépendances : GRDB, SwiftSoup (HTML), ZIPFoundation, Sparkle. Rien d'autre.
+Dépendances : GRDB, ZIPFoundation, Sparkle (SwiftSoup seulement si J2 en a besoin pour `/browse`).
 
 ## Jalons
 
@@ -42,9 +42,18 @@ Fini quand : la CI est verte sur une app vide.
 4. Lire `/browse/…` et `/rom?id=…` avec SwiftSoup, enregistrer les pages en fixtures
 
 Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (4 Mo) dans un dossier choisi et passe en seed.
-Si l'infohash varie par fichier : on modélise « un torrent par fichier », le reste du plan ne change pas.
+
+**Résultats (4 déc. 2026)** — J1 fait :
+- libtorrent 2.1.3 statique + OpenSSL, WebTorrent désactivé (`-Dwebtorrent=OFF`), framework de 36 Mo
+- Façade **C** (`relic_torrent.h`) plutôt que l'interop C++ : plus simple, aucun en-tête Boost côté Swift
+- Un torrent par dossier, infohash identique pour tous ses fichiers (3 688 fichiers, morceaux de 8 Mo pour GBA)
+- `so_id` de la page `/rom` = index de fichier libtorrent (158 pour Advance Wars), vérifié contre le `.torrent`
+- La page `/rom` embarque tout en JSON (`window.rom` : chemin, taille, CRC32/MD5/SHA-1/SHA-256, torrent, `so_id`) : pas besoin de SwiftSoup pour elle
+- Téléchargement réel d'un seul fichier, posé à plat dans le dossier cible : ~9 s
 
 ### J2 — MinervaKit · 2 à 3 jours
+Piste ouverte par J1 : le `.torrent` d'un dossier liste déjà tous ses fichiers et leurs tailles. L'index pourrait se construire à partir des torrents plutôt qu'en lisant les pages `/browse` (une requête par dossier au lieu de pages de plusieurs Mo).
+
 1. Modèles : `Collection`, `Folder`, `RomEntry` (nom, taille, id, index dans le torrent, tags No-Intro parsés : région, langues, démo, bêta, proto)
 2. Schéma GRDB + table FTS5 sur les noms ; cache par dossier avec date, TTL 7 jours
 3. `actor RateLimiter` à 2 req/s ; synchro complète des systèmes épinglés en arrière-plan
