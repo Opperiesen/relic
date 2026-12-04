@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>MiNERVA Archive | Directory Listing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/mobile.css">
+    <link rel="shortcut icon" href="/assets/favicon.svg" type="image/x-icon">
+    <script src="/js/directory_search.js" defer></script>
+    <script>
+        //Taken From https://dev.to/naimur/building-offline-ready-webpage-with-service-worker-and-cache-storage-3dbk! (Credit)
+        async function registerServiceWorker() {
+            if ("serviceWorker" in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.register(
+                        "/sw.js"
+                    );
+                    console.log(
+                        "Service Worker registered with scope:",
+                        registration.scope
+                    );
+                } catch (error) {
+                    console.error("Service Worker registration failed:", error);
+                };
+            };
+        };
+
+        registerServiceWorker();
+    </script>
+</head>
+
+<body>
+    <nav class="nav">
+        <a href="/" draggable="false">Home</a>
+        <a href="/browse" draggable="false"><u>Browse</u></a>
+        <a href="/search" draggable="false">Search</a>
+        <a href="/dashboard" draggable="false">Dashboard</a>
+        <a href="/contact" draggable="false">Contact Us</a>
+        <a href="/faq" draggable="false">FAQ</a>
+        <a href="/dmca" draggable="false">DMCA</a>
+    </nav>
+
+    <main class="container">
+        <h1 class="title"><span class="typing">Directory</span></h1>
+
+        
+            <div class="breadcrumbs">
+                <a href="/browse/" draggable="false">Root</a> / 
+                    
+                        <a href="/browse/./" draggable="false">.</a>
+                         / 
+                    
+                        <a href="/browse/./No-Intro/" draggable="false">No-Intro</a>
+                        
+                    
+            </div>
+        
+
+        <div class="dir">
+            <input class="entry search_dir" id="search_dir" type="text" name="query" placeholder="Search this directory...">
+            
+                <div class="entry search_back">
+                    <a href="/browse/./" draggable="false">../</a>
+                </div>
+            
+
+            <script>
+                const trackers = "&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2F9.rarbg.com%3A2810%2Fannounce&tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.openbittorrent.com%3A80%2Fannounce&tr=http%3A%2F%2F95.107.48.115%3A80%2Fannounce&tr=http%3A%2F%2Fopen.acgnxtracker.com%3A80%2Fannounce&tr=http%3A%2F%2Ft.acg.rip%3A6699%2Fannounce&tr=http%3A%2F%2Ft.nyaatracker.com%3A80%2Fannounce&tr=http%3A%2F%2Ftracker.bt4g.com%3A2095%2Fannounce&tr=http%3A%2F%2Ftracker.files.fm%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=http%3A%2F%2Fvps02.net.orel.ru%3A80%2Fannounce&tr=https%3A%2F%2F1337.abcvg.info%3A443%2Fannounce&tr=https%3A%2F%2Fopentracker.i2p.rocks%3A443%2Fannounce&tr=https%3A%2F%2Ftracker.nanoha.org%3A443%2Fannounce&tr=https%3A%2F%2Ftracker.sloppyta.co%3A443%2Fannounce&tr=udp%3A%2F%2F208.83.20.20%3A6969%2Fannounce&tr=udp%3A%2F%2F37.235.174.46%3A2710%2Fannounce&tr=udp%3A%2F%2F75.127.14.224%3A2710%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Fexplodie.org%3A6969%2Fannounce&tr=udp%3A%2F%2Ffe.dealclub.de%3A6969%2Fannounce&tr=udp%3A%2F%2Fipv4.tracker.harry.lu%3A80%2Fannounce&tr=udp%3A%2F%2Fmovies.zsw.ca%3A6969%2Fannounce&tr=udp%3A%2F%2Fopen.demonii.com%3A1337%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Fopentracker.i2p.rocks%3A6969%2Fannounce&tr=udp%3A%2F%2Fp4p.arenabg.com%3A1337%2Fannounce&tr=udp%3A%2F%2Fpublic.tracker.vraphim.com%3A6969%2Fannounce&tr=udp%3A%2F%2Fretracker.lanta-net.ru%3A2710%2Fannounce&tr=udp%3A%2F%2Ftracker.0x.tf%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.dler.org%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.filemail.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.moeking.me%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.pomf.se%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.swateam.org.uk%3A2710%2Fannounce&tr=udp%3A%2F%2Ftracker.tiny-vps.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce";
+                
+                function downloadMagnet(baseMagnet) {
+                    if (!baseMagnet) return;
+                    window.location.href = baseMagnet + trackers;
+                }
+
+                function downloadMagnets(rawList) {
+                    if (!rawList) return;
+                    const list = typeof rawList === 'string' ? rawList.split(',') : rawList;
+                    let magnetText = "";
+                    list.forEach(magnet => {
+                        if (magnet) {
+                            magnetText += (magnet + trackers) + "\n\n";
+                        }
+                    });
+                    const win = window.open('', '_blank');
+                    if (win) {
+                        win.document.write('<html lang="en"><head><title>Magnet Links</title><style>body { background: #121212; color: #e0e0e0; font-family: monospace; padding: 20px; word-break: break-all; } pre { white-space: pre-wrap; background: #1e1e1e; padding: 15px; border-radius: 6px; border: 1px solid #333; }</style></head><body><h2>Magnet Links</h2><pre>' + magnetText + '</pre></body></html>');
+                        win.document.close();
+                    }
+                }
+            </script>
+
+            
+                <div class="entry" data-name="acorn - archimedes">
+                    
+                        <a href="/browse/./No-Intro/Acorn%20-%20Archimedes/" draggable="false"><strong>Acorn - Archimedes/</strong></a>
+                        <span>120.83 MB</span>
+                    
+                    
+                        
+                            <a href="javascript:void(0)" onclick="downloadMagnet('magnet:?xt=urn:btih:0318608767b9c185d78e526cf36567e1c045d3e2&amp;dn=Minerva_Myrient')" data-m="0" draggable="false" style="text-align: right; margin-right: 5px;" title="Download Magnet">&#129522;</a>
+                        
+                    
+                </div>
+            
+                <div class="entry" data-name="acorn - atom (tapes) (bitstream)">
+                    
+                        <a href="/browse/./No-Intro/Acorn%20-%20Atom%20(Tapes)%20(Bitstream)/" draggable="false"><strong>Acorn - Atom (Tapes) (Bitstream)/</strong></a>
+                        <span>111.74 KB</span>
+                    
+                    
+                        
+                            <a href="javascript:void(0)" onclick="downloadMagnet('magnet:?xt=urn:btih:c318be411e3d325a12b34ef183bb4b917b154d1b&amp;dn=Minerva_Myrient')" data-m="1" draggable="false" style="text-align: right; margin-right: 5px;" title="Download Magnet">&#129522;</a>
+                        
+                    
+                </div>
+            
+                <div class="entry" data-name="acorn - risc pc (flux)">
+                    
+                        <a href="/browse/./No-Intro/Acorn%20-%20Risc%20PC%20(Flux)/" draggable="false"><strong>Acorn - Risc PC (Flux)/</strong></a>
+                        <span>277.14 MB</span>
+                    
+                    
+                        
+                            <a href="javascript:void(0)" onclick="downloadMagnet('magnet:?xt=urn:btih:8c92018ac550040970b92afa9b3c5b49975b7ade&amp;dn=Minerva_Myrient')" data-m="2" draggable="false" style="text-align: right; margin-right: 5px;" title="Download Magnet">&#129522;</a>
+                        
+                    
+                </div>
+            
+                <div class="entry" data-name="acorn risc os - flash media (misc)">
+                    
+                        <a href="/browse/./No-Intro/Acorn%20RISC%20OS%20-%20Flash%20Media%20(Misc)/" draggable="false"><strong>Acorn RISC OS - Flash Media (Misc)/</strong></a>
+                        <span>564.35 MB</span>
+                    
+                    
+                        
+                            <a href="javascript:void(0)" onclick="downloadMagnet('magnet:?xt=urn:btih:ac9af84cccd2c85ac6140e4e732dcd874c3aa2b3&amp;dn=Minerva_Myrient')" data-m="3" draggable="false" style="text-align: right; margin-right: 5px;" title="Download Magnet">&#129522;</a>
+                        
+                    
+                </div>
+            
+                <div class="entry" data-name="act - apricot pc xi">
+                    
+                        <a href="/browse/./No-Intro/ACT%20-%20Apricot%20PC%20Xi/" draggable="false"><strong>ACT - Apricot PC Xi/</strong></a>
+                        <span>1.44 MB</span>
+                    
+                    
+                        
+                            <a href="javascript:void(0)" onclick="downloadMagnet('magnet:?xt=urn:btih:6babecf1f3bf2db8a81a6f688f79a1f512b391a4&amp;dn=Minerva_Myrient')" data-m="4" draggable="false" style="text-align: right; margin-right: 5px;" title="Download Magnet">&#129522;</a>
+                        
+                    
+                </div>
+            
+                
+</body></html>

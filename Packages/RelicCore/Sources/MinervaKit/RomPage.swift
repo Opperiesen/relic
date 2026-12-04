@@ -39,4 +39,5 @@ public struct RomPage: Decodable, Sendable, Equatable {
 
 public enum MinervaError: Error, Equatable {
     case unexpectedPage(String)
+    case http(status: Int, url: URL)
 }

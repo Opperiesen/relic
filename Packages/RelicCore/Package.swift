@@ -8,8 +8,11 @@ let package = Package(
         .library(name: "MinervaKit", targets: ["MinervaKit"]),
         .library(name: "TorrentEngine", targets: ["TorrentEngine"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
+    ],
     targets: [
-        .target(name: "MinervaKit"),
+        .target(name: "MinervaKit", dependencies: [.product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(
             name: "MinervaKitTests",
             dependencies: ["MinervaKit"],
