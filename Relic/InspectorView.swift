@@ -70,6 +70,12 @@ private struct FileDetails: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(file.romId == nil)
                     .frame(maxWidth: .infinity)
+                ForEach(model.devices.devices) { device in
+                    Button("Download and copy to \(device.name)", systemImage: "sdcard") {
+                        Task { await model.devices.add([file], to: device) }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
             }
         }
         .formStyle(.grouped)

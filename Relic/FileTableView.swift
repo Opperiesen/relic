@@ -36,6 +36,7 @@ struct FileTableView: View {
                 Button(files.count == 1 ? "Download" : "Download \(files.count) Files") {
                     Task { await model.download(files) }
                 }
+                AddToDeviceMenu(files: files)
             }
             if ids.count == 1, case .folder(let folder) = model.rows.first(where: { $0.id == ids.first }) {
                 Button("Set Local Folder…") { pickLocalFolder(for: folder.path, library: model.library) }
@@ -50,6 +51,22 @@ struct FileTableView: View {
             if model.rows.isEmpty && model.status == nil {
                 ContentUnavailableView(model.searchText.isEmpty ? "Empty folder" : "No results",
                                        systemImage: model.searchText.isEmpty ? "folder" : "magnifyingglass")
+            }
+        }
+    }
+}
+
+/// "Add to <device>" for each known device: downloads what's missing, copies when plugged in.
+struct AddToDeviceMenu: View {
+    @Environment(AppModel.self) private var model
+    let files: [CatalogFile]
+
+    var body: some View {
+        if !model.devices.devices.isEmpty {
+            Menu("Add to Device") {
+                ForEach(model.devices.devices) { device in
+                    Button(device.name) { Task { await model.devices.add(files, to: device) } }
+                }
             }
         }
     }

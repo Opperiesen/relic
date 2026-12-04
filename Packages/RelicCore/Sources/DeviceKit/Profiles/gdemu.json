@@ -1,0 +1,17 @@
+{
+  "id": "gdemu",
+  "name": "GDEMU",
+  "devices": "Dreamcast",
+  "markers": [
+    "GDEMU.ini"
+  ],
+  "systems": {
+    "Redump/Sega - Dreamcast": {
+      "folder": "",
+      "transform": "unzip",
+      "numbered": true,
+      "unsupported": "GDEMU needs GDI or CDI images; Minerva’s Redump sets are BIN/CUE."
+    }
+  },
+  "verified": false
+}

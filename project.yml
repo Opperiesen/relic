@@ -18,6 +18,8 @@ targets:
         product: TorrentEngine
       - package: RelicCore
         product: LibraryKit
+      - package: RelicCore
+        product: DeviceKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.opperiesen.relic

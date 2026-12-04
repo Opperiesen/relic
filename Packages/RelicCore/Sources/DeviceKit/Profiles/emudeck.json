@@ -1,0 +1,74 @@
+{
+  "id": "emudeck",
+  "name": "EmuDeck (SD card)",
+  "devices": "Steam Deck",
+  "markers": [
+    "Emulation/roms"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "Emulation/roms/gb",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "Emulation/roms/gbc",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "Emulation/roms/gba",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "Emulation/roms/nes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "Emulation/roms/snes",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "Emulation/roms/megadrive",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "Emulation/roms/mastersystem",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "Emulation/roms/gamegear",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "Emulation/roms/pcengine",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "Emulation/roms/n64",
+      "transform": "copy"
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "Emulation/roms/psx",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Saturn": {
+      "folder": "Emulation/roms/saturn",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "Emulation/roms/dreamcast",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation 2": {
+      "folder": "Emulation/roms/ps2",
+      "transform": "chd"
+    },
+    "Redump/Sony - PlayStation Portable": {
+      "folder": "Emulation/roms/psp",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

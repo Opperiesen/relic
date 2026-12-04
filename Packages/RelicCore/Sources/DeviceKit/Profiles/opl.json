@@ -1,0 +1,16 @@
+{
+  "id": "opl",
+  "name": "Open PS2 Loader",
+  "devices": "PS2 (USB / exFAT)",
+  "markers": [
+    "DVD",
+    "CD"
+  ],
+  "systems": {
+    "Redump/Sony - PlayStation 2": {
+      "folder": "DVD",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

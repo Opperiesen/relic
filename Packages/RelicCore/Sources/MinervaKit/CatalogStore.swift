@@ -146,6 +146,10 @@ public final class CatalogStore: Sendable {
         try db.read { try CatalogFolder.fetchOne($0, key: path) }
     }
 
+    public func file(at path: String) throws -> CatalogFile? {
+        try db.read { try CatalogFile.fetchOne($0, key: path) }
+    }
+
     public func files(in path: String) throws -> [CatalogFile] {
         try db.read { try CatalogFile.filter(Column("folder") == path).order(Column("name").collating(.nocase)).fetchAll($0) }
     }

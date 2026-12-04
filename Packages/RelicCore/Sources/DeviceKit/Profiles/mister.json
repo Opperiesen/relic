@@ -1,0 +1,62 @@
+{
+  "id": "mister",
+  "name": "MiSTer FPGA",
+  "devices": "MiSTer (SD card)",
+  "markers": [
+    "MiSTer",
+    "games"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "games/GAMEBOY",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "games/GAMEBOY",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "games/GBA",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "games/NES",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "games/SNES",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "games/Genesis",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "games/SMS",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "games/SMS",
+      "transform": "unzip"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "games/TGFX16",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "games/N64",
+      "transform": "unzip"
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "games/PSX",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Saturn": {
+      "folder": "games/Saturn",
+      "transform": "chd",
+      "playlist": true
+    }
+  },
+  "verified": false
+}

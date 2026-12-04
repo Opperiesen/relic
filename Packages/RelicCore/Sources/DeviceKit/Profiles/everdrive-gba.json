@@ -1,0 +1,15 @@
+{
+  "id": "everdrive-gba",
+  "name": "EverDrive GBA",
+  "devices": "EverDrive GBA X5 / Mini",
+  "markers": [
+    "GBASYS"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "GBA",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

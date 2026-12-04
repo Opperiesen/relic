@@ -8,9 +8,11 @@ let package = Package(
         .library(name: "MinervaKit", targets: ["MinervaKit"]),
         .library(name: "TorrentEngine", targets: ["TorrentEngine"]),
         .library(name: "LibraryKit", targets: ["LibraryKit"]),
+        .library(name: "DeviceKit", targets: ["DeviceKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation", from: "0.9.19"),
     ],
     targets: [
         .target(name: "MinervaKit", dependencies: [.product(name: "GRDB", package: "GRDB.swift")]),
@@ -22,6 +24,12 @@ let package = Package(
 
         .target(name: "LibraryKit", dependencies: ["MinervaKit"]),
         .testTarget(name: "LibraryKitTests", dependencies: ["LibraryKit"]),
+        .target(
+            name: "DeviceKit",
+            dependencies: ["MinervaKit", "ZIPFoundation"],
+            resources: [.copy("Profiles")]
+        ),
+        .testTarget(name: "DeviceKitTests", dependencies: ["DeviceKit", "ZIPFoundation"]),
 
         // Built by scripts/build-libtorrent.sh (not committed).
         .binaryTarget(name: "RelicTorrent", path: "Vendor/RelicTorrent.xcframework"),

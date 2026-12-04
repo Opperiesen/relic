@@ -1,0 +1,15 @@
+{
+  "id": "fxpak",
+  "name": "FXPak / SD2SNES",
+  "devices": "Super Nintendo",
+  "markers": [
+    "sd2snes"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "SNES",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

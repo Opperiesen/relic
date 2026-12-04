@@ -1,0 +1,64 @@
+{
+  "id": "arkos",
+  "name": "ArkOS",
+  "devices": "Anbernic RG353, R36S…",
+  "markers": [],
+  "volumeName": "EASYROMS",
+  "systems": {
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "gb",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "gbc",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "gba",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "nes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "snes",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "genesis",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "mastersystem",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "gamegear",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "pcengine",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "n64",
+      "transform": "copy"
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "psx",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "dreamcast",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation Portable": {
+      "folder": "psp",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

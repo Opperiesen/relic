@@ -1,0 +1,52 @@
+{
+  "id": "onion",
+  "name": "Onion OS",
+  "devices": "Miyoo Mini, Mini Plus",
+  "markers": [
+    ".tmp_update"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "Roms/GB",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "Roms/GBC",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "Roms/GBA",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "Roms/FC",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "Roms/SFC",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "Roms/MD",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "Roms/MS",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "Roms/GG",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "Roms/PCE",
+      "transform": "copy"
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "Roms/PS",
+      "transform": "chd",
+      "playlist": true
+    }
+  },
+  "verified": false
+}
