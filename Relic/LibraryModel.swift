@@ -41,7 +41,7 @@ final class LibraryModel {
     private var matches: [String: (catalog: [CatalogFile], match: SystemMatch)] = [:]
 
     /// Catalog folder path → local folder path, set by the user.
-    private var folders: [String: String] {
+    private(set) var folders: [String: String] {
         get { UserDefaults.standard.dictionary(forKey: "systemFolders") as? [String: String] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: "systemFolders") }
     }
@@ -70,9 +70,21 @@ final class LibraryModel {
         await scan(path)
     }
 
+    func removeLocalFolder(for path: String) {
+        folders[path] = nil
+        watchers.removeValue(forKey: path)?.cancel()
+        matches[path] = nil
+        recount()
+    }
+
     /// Maps a picked folder to the indexed Minerva folder with the same name. Returns false if none or several match.
     func addFolder(_ url: URL) async -> Bool {
-        let candidates = (try? indexer.store.folders(named: url.lastPathComponent)) ?? []
+        var candidates = (try? indexer.store.folders(named: url.lastPathComponent)) ?? []
+        if candidates.isEmpty {
+            // Most system folders live in these two collections: list them once and retry.
+            for collection in ["No-Intro", "Redump"] { try? await indexer.refresh(collection) }
+            candidates = (try? indexer.store.folders(named: url.lastPathComponent)) ?? []
+        }
         guard candidates.count == 1 else { return false }
         await setLocalFolder(url, for: candidates[0].path)
         return true
@@ -92,7 +104,7 @@ final class LibraryModel {
 
     func scan(_ path: String) async {
         let local = localFolder(for: path)
-        progress = "Scanning \(local.lastPathComponent)…"
+        progress = String(localized: "Scanning \(local.lastPathComponent)…")
         defer { progress = nil }
         do {
             // Exact sizes need the folder's listing and torrent.
@@ -128,7 +140,7 @@ final class LibraryModel {
             return false
         }
         for (i, file) in owned.enumerated() {
-            progress = "Verifying \(system.name) · \(i + 1)/\(owned.count)"
+            progress = String(localized: "Verifying \(system.name) · \(i + 1)/\(owned.count)")
             _ = await verify(file)
         }
         progress = nil

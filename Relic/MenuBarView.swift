@@ -18,7 +18,7 @@ struct MenuBarView: View {
                 Label("Network interface down: paused", systemImage: "network.slash").foregroundStyle(.orange)
             }
             if active.isEmpty {
-                Text(manager.hasActivity ? "Seeding \(manager.transfers.count { $0.state == .seeding }) files" : "Nothing in progress")
+                Text(manager.hasActivity ? String(localized: "Seeding \(manager.transfers.count { $0.state == .seeding }) files") : String(localized: "Nothing in progress"))
                     .foregroundStyle(.secondary)
             }
             ForEach(active.prefix(4)) { t in

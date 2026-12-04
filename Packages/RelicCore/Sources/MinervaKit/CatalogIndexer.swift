@@ -15,7 +15,9 @@ public struct CatalogIndexer: Sendable {
     }
 
     /// Reads `/browse/<path>` unless the cached listing is younger than `ttl`.
-    public func refresh(_ path: String, ttl: TimeInterval = 7 * 86_400) async throws {
+    public func refresh(_ path: String, ttl: TimeInterval? = nil) async throws {
+        let days = UserDefaults.standard.integer(forKey: "listingTTLDays")
+        let ttl = ttl ?? TimeInterval(days > 0 ? days : 7) * 86_400
         guard try store.needsListing(path, ttl: ttl) else { return }
         try store.replaceListing(of: path, with: try await client.browse(path: path))
     }

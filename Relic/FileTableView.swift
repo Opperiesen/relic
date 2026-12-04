@@ -33,14 +33,14 @@ struct FileTableView: View {
         .contextMenu(forSelectionType: Row.ID.self) { ids in
             let files = model.rows.filter { ids.contains($0.id) }.compactMap(\.file)
             if !files.isEmpty {
-                Button(files.count == 1 ? "Download" : "Download \(files.count) Files") {
+                Button(files.count == 1 ? String(localized: "Download") : String(localized: "Download \(files.count) Files")) {
                     Task { await model.download(files) }
                 }
                 AddToDeviceMenu(files: files)
             }
             if ids.count == 1, case .folder(let folder) = model.rows.first(where: { $0.id == ids.first }) {
                 Button("Set Local Folder…") { pickLocalFolder(for: folder.path, library: model.library) }
-                Button(model.pinned.contains(folder.path) ? "Unpin" : "Pin for offline index") {
+                Button(model.pinned.contains(folder.path) ? String(localized: "Unpin") : String(localized: "Pin for offline index")) {
                     model.togglePin(folder.path)
                 }
             }
@@ -49,7 +49,7 @@ struct FileTableView: View {
         }
         .overlay {
             if model.rows.isEmpty && model.status == nil {
-                ContentUnavailableView(model.searchText.isEmpty ? "Empty folder" : "No results",
+                ContentUnavailableView(model.searchText.isEmpty ? String(localized: "Empty folder") : String(localized: "No results"),
                                        systemImage: model.searchText.isEmpty ? "folder" : "magnifyingglass")
             }
         }
@@ -87,13 +87,13 @@ struct StatusLabel: View {
     private func describe() -> (String, Color) {
         if let t = model.transfers.transfers.first(where: { $0.romId == file.romId }),
            t.state == .downloading || t.state == .queued {
-            return (t.state == .queued ? "Queued" : "\(Int(t.fraction * 100)) %", .secondary)
+            return (t.state == .queued ? String(localized: "Queued") : "\(Int(t.fraction * 100)) %", .secondary)
         }
         switch model.library.status[file.path] {
         case .owned:
-            return model.library.verification(of: file) == false ? ("Bad hash", .red) : ("Owned", .teal)
-        case .mismatch: return ("Other size", .orange)
-        case .missing: return ("Missing", .orange)
+            return model.library.verification(of: file) == false ? (String(localized: "Bad hash"), .red) : (String(localized: "Owned"), .teal)
+        case .mismatch: return (String(localized: "Other size"), .orange)
+        case .missing: return (String(localized: "Missing"), .orange)
         case nil: return ("", .secondary)
         }
     }

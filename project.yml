@@ -1,6 +1,7 @@
 name: Relic
 options:
   bundleIdPrefix: io.github.opperiesen
+  developmentLanguage: en
   deploymentTarget:
     macOS: "26.0"
 packages:
@@ -28,6 +29,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Relic
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_IDENTITY: "-"

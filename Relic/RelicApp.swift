@@ -16,6 +16,9 @@ struct RelicApp: App {
                                        description: Text("~/Library/Application Support/Relic is not writable."))
             }
         }
+        Settings {
+            if let model { SettingsView().environment(model) }
+        }
         MenuBarExtra("Relic", systemImage: "arrow.down.circle") {
             if let model { MenuBarView().environment(model) }
         }

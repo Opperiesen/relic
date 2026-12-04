@@ -61,9 +61,9 @@ struct CollectionView: View {
 }
 
 private struct StatCard: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
-    let note: String
+    let note: LocalizedStringKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
