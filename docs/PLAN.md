@@ -52,7 +52,10 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 - Téléchargement réel d'un seul fichier, posé à plat dans le dossier cible : ~9 s
 
 ### J2 — MinervaKit · 2 à 3 jours
-Piste ouverte par J1 : le `.torrent` d'un dossier liste déjà tous ses fichiers et leurs tailles. L'index pourrait se construire à partir des torrents plutôt qu'en lisant les pages `/browse` (une requête par dossier au lieu de pages de plusieurs Mo).
+**Résultats (4 déc. 2026)** — J2 fait, sauf la recherche en ligne :
+- Index hybride : `/browse` donne l'arborescence et les `romId` (tailles arrondies) ; le `.torrent` donne tailles exactes et index. Le découpage des torrents varie (par système pour Redump, par fabricant pour TOSEC) : le bon torrent se lit dans `window.rom.torrents` d'une page `/rom` du dossier, puis reste en cache disque
+- Synchro réelle du dossier GBA : 3 688 fichiers, tous avec taille exacte, en 3,5 s (3 requêtes)
+- Reste à faire : la recherche via `/search` de Minerva (paramètres non relevés) → en J3, avec l'UI de recherche
 
 1. Modèles : `Collection`, `Folder`, `RomEntry` (nom, taille, id, index dans le torrent, tags No-Intro parsés : région, langues, démo, bêta, proto)
 2. Schéma GRDB + table FTS5 sur les noms ; cache par dossier avec date, TTL 7 jours
