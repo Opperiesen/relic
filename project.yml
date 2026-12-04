@@ -33,7 +33,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Relic/Info.plist
         # Sparkle EdDSA public key, set by scripts/setup-sparkle-keys.sh. Empty = updater off.
-        SPARKLE_PUBLIC_KEY: ""
+        SPARKLE_PUBLIC_KEY: "kCaXC+SCeSCmDtDMZF54ZrTeIMlp9tgAK3DzwsObJcI="
         INFOPLIST_KEY_CFBundleDisplayName: Relic
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         SWIFT_EMIT_LOC_STRINGS: YES
