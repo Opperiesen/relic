@@ -68,6 +68,12 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 2. Filtres région / démos / bêtas / manquants seuls, multi-sélection, barre « Télécharger »
 3. Liquid Glass natif (`.glassEffect`, barres d'outils système), clair/sombre, accent système
 
+**Résultats (4 déc. 2026)** — J3 fait :
+- Barre latérale (collections Minerva, systèmes épinglés), tableau dossiers + fichiers, panneau de détails (console, torrent + index, CRC32, SHA-1 lus en direct), filtres régions / pré-versions, épinglage = index complet hors ligne
+- Recherche : index local instantané, puis API JSON de Minerva (`/v1/api/rom/search?query=…&offset=…`, 100 résultats par page). Elle répond en 1 à 10 s
+- Textes en anglais pour l'instant : la traduction FR arrive en J7
+- Reportés à leur jalon : bouton « Télécharger » (J4), filtre « Manquants seuls » et statut « Possédé » (J5), section Appareils (J6)
+
 ### J4 — Transferts et seed · 3 à 4 jours
 1. File d'attente (3 simultanés), écran Transferts, objectif de ratio 1.0
 2. `MenuBarExtra` ; politique d'activation : icône Dock masquée sans fenêtre, quitter si rien ne tourne

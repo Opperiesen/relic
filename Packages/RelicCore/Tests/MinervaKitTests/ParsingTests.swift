@@ -92,3 +92,20 @@ func fixtureText(_ name: String) throws -> String {
     for _ in 0..<5 { try await limiter.wait() }
     #expect(ContinuousClock.now - start >= .milliseconds(195))
 }
+
+@Suite struct SearchHitTests {
+    @Test func parsesApiResults() throws {
+        let hits = try SearchHit.parse(Data(contentsOf: fixtureURL("search-advance-wars.json")))
+        #expect(hits.count == 74)
+        let first = hits[0]
+        #expect(first.id == 813429)
+        #expect(first.path == "TOSEC/Nintendo/Game Boy Advance/Games/Advance Wars 2 - Black Hole Rising (2003)(Nintendo)(EU)(M5).zip")
+        #expect(first.folder == "TOSEC/Nintendo/Game Boy Advance/Games")
+        #expect(first.soId == 19040)
+    }
+
+    @Test func searchURLLowercasesQuery() {
+        #expect(SearchHit.url(query: "Advance Wars", offset: 100).absoluteString ==
+            "https://minerva-archive.org/v1/api/rom/search?query=advance%20wars&offset=100")
+    }
+}

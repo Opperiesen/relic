@@ -21,6 +21,12 @@ public struct MinervaClient: Sendable {
         try RomPage(html: try await text(RomPage.url(id: id)))
     }
 
+    /// One page of results; `hasMore` is true when another page follows.
+    public func search(_ query: String, offset: Int = 0) async throws -> (hits: [SearchHit], hasMore: Bool) {
+        let hits = try SearchHit.parse(try await data(SearchHit.url(query: query, offset: offset)))
+        return (Array(hits.prefix(SearchHit.pageSize)), hits.count > SearchHit.pageSize)
+    }
+
     public func data(_ url: URL) async throws -> Data {
         try await limiter.wait()
         var request = URLRequest(url: url)

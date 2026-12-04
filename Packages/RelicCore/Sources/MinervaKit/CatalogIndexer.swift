@@ -4,7 +4,7 @@ import Foundation
 /// torrent positions from the folder's `.torrent` (found through one `/rom` page).
 public struct CatalogIndexer: Sendable {
     public let store: CatalogStore
-    private let client: MinervaClient
+    public let client: MinervaClient
     private let torrentCache: URL
 
     /// `torrentCache`: folder where downloaded `.torrent` files are kept.
