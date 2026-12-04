@@ -85,7 +85,7 @@ final class DevicesModel {
         guard let url = mounted[device.id],
               let free = try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity
         else { return nil }
-        return Int64(free).formatted(.byteCount(style: .file)) + " free"
+        return String(localized: "\(Int64(free).formatted(.byteCount(style: .file))) free")
     }
 
     // MARK: Actions
@@ -121,7 +121,7 @@ final class DevicesModel {
         var manifest = manifests[device.id] ?? DeviceManifest()
         for (n, file) in pending.enumerated() {
             guard case .owned(let source) = library.status[file.path] else { continue }
-            progress = "Copying to \(device.name) · \(n + 1)/\(pending.count) · \(file.name)"
+            progress = String(localized: "Copying to \(device.name) · \(n + 1)/\(pending.count) · \(file.name)")
             let result = await Task.detached { [manifest] in
                 var m = manifest
                 do {
@@ -170,8 +170,8 @@ final class DevicesModel {
         let pending = files(of: device).count { status(of: $0, on: device) == .toCopy }
         if announce {
             let content = UNMutableNotificationContent()
-            content.title = "\(device.name) detected"
-            content.body = pending > 0 ? "\(pending) games to copy" : (profile(of: device)?.name ?? "")
+            content.title = String(localized: "\(device.name) detected")
+            content.body = pending > 0 ? String(localized: "\(pending) games to copy") : (profile(of: device)?.name ?? "")
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: uuid, content: content, trigger: nil))
         }
         if device.autoCopy, pending > 0 { Task { await copyPending(device) } }

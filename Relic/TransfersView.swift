@@ -11,9 +11,9 @@ struct TransfersView: View {
                       systemImage: "network.slash")
                     .foregroundStyle(.orange)
             }
-            section("Downloading", [.downloading, .queued, .paused, .failed])
-            section("Seeding · goal ratio \(manager.ratioGoal.formatted())", [.seeding])
-            section("Done", [.done])
+            section(String(localized: "Downloading"), [.downloading, .queued, .paused, .failed])
+            section(manager.ratioGoal > 0 ? String(localized: "Seeding · goal ratio \(manager.ratioGoal.formatted())") : String(localized: "Seeding"), [.seeding])
+            section(String(localized: "Done"), [.done])
         }
         .overlay {
             if manager.transfers.isEmpty {
@@ -84,12 +84,12 @@ private struct TransferRow: View {
     private var detail: String {
         let size = transfer.size.formatted(.byteCount(style: .file))
         switch transfer.state {
-        case .queued: return "Queued · \(size)"
-        case .downloading: return "\(Int(transfer.fraction * 100)) % of \(size)"
-        case .paused: return "Paused · \(Int(transfer.fraction * 100)) %"
-        case .seeding: return "Seeding · \(size)"
+        case .queued: return String(localized: "Queued · \(size)")
+        case .downloading: return String(localized: "\(Int(transfer.fraction * 100)) % of \(size)")
+        case .paused: return String(localized: "Paused · \(Int(transfer.fraction * 100)) %")
+        case .seeding: return String(localized: "Seeding · \(size)")
         case .done: return size
-        case .failed: return "Failed"
+        case .failed: return String(localized: "Failed")
         }
     }
 }

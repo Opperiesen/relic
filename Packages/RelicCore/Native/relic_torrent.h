@@ -33,6 +33,9 @@ void rt_session_destroy(rt_session *session);
 void rt_set_interfaces(rt_session *session, const char *listen_interfaces, const char *outgoing_interfaces);
 void rt_set_session_paused(rt_session *session, int paused);
 
+// Payload rate limits in bytes/s; 0 = unlimited.
+void rt_set_rate_limits(rt_session *session, int download, int upload);
+
 // Index of the file whose path inside the torrent ends with `relative_path`, or -1.
 int rt_file_index(const char *torrent_path, const char *relative_path, char *error, size_t error_len);
 

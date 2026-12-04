@@ -154,6 +154,10 @@ public final class CatalogStore: Sendable {
         try db.read { try CatalogFile.filter(Column("folder") == path).order(Column("name").collating(.nocase)).fetchAll($0) }
     }
 
+    public func counts() throws -> (folders: Int, files: Int) {
+        try db.read { (try CatalogFolder.fetchCount($0), try CatalogFile.fetchCount($0)) }
+    }
+
     /// Prefix search on every word: "gold sun" finds "Golden Sun (Europe)…".
     public func search(_ text: String, limit: Int = 200) throws -> [CatalogFile] {
         let words = text.split(whereSeparator: { !$0.isLetter && !$0.isNumber })

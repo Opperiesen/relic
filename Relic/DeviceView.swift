@@ -22,7 +22,7 @@ struct DeviceView: View {
         }
         .contextMenu(forSelectionType: CatalogFile.ID.self) { ids in
             let selected = files.filter { ids.contains($0.id) }
-            Button(volume == nil ? "Remove from List" : "Remove from Device…", role: .destructive) {
+            Button(volume == nil ? String(localized: "Remove from List") : String(localized: "Remove from Device…"), role: .destructive) {
                 for file in selected { devices.remove(file, from: device) }
             }
         }
@@ -40,7 +40,7 @@ struct DeviceView: View {
             }
         }
         .navigationTitle(device.name)
-        .navigationSubtitle([devices.profile(of: device)?.name, volume == nil ? "not connected" : devices.freeSpace(of: device)]
+        .navigationSubtitle([devices.profile(of: device)?.name, volume == nil ? String(localized: "not connected") : devices.freeSpace(of: device)]
             .compactMap(\.self).joined(separator: " · "))
         .toolbar {
             ToolbarItem {
@@ -67,7 +67,7 @@ struct DeviceView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(volume?.path ?? "Plug it in to copy").font(.caption).foregroundStyle(.secondary)
+            Text(volume?.path ?? String(localized: "Plug it in to copy")).font(.caption).foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }

@@ -11,13 +11,13 @@ struct InspectorView: View {
             Form {
                 LabeledContent("Folder", value: folder.name)
                 LabeledContent("Size", value: folder.sizeText)
-                Button(model.pinned.contains(folder.path) ? "Unpin" : "Pin for offline index") {
+                Button(model.pinned.contains(folder.path) ? String(localized: "Unpin") : String(localized: "Pin for offline index")) {
                     model.togglePin(folder.path)
                 }
             }
             .formStyle(.grouped)
         case nil:
-            ContentUnavailableView(model.selection.count > 1 ? "\(model.selection.count) selected" : "No selection",
+            ContentUnavailableView(model.selection.count > 1 ? String(localized: "\(model.selection.count) selected") : String(localized: "No selection"),
                                    systemImage: "doc.text.magnifyingglass")
         }
     }
@@ -58,7 +58,7 @@ private struct FileDetails: View {
                 LabeledContent("Status") { StatusLabel(file: file) }
                 if case .owned(let url) = model.library.status[file.path] {
                     LabeledContent("File") { Text(url.path).font(.caption).textSelection(.enabled) }
-                    Button(verifying ? "Verifying…" : "Verify against Minerva", systemImage: "checkmark.seal") {
+                    Button(verifying ? String(localized: "Verifying…") : String(localized: "Verify against Minerva"), systemImage: "checkmark.seal") {
                         verifying = true
                         Task { _ = await model.library.verify(file); verifying = false }
                     }

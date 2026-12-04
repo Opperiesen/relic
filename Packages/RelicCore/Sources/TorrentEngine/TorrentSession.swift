@@ -44,6 +44,11 @@ public final class TorrentSession: @unchecked Sendable {
         rt_set_interfaces(raw, listen, outgoing)
     }
 
+    /// Bytes per second; 0 = unlimited.
+    public func setRateLimits(download: Int, upload: Int) {
+        rt_set_rate_limits(raw, Int32(clamping: download), Int32(clamping: upload))
+    }
+
     /// Pauses every transfer at once (kill switch).
     public func setPaused(_ paused: Bool) {
         rt_set_session_paused(raw, paused ? 1 : 0)

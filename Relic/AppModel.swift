@@ -67,6 +67,7 @@ final class AppModel {
     private var searchTask: Task<Void, Never>?
 
     var selection: Set<Row.ID> = []
+    var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarded")
     private(set) var rom: RomPage?
     private(set) var status: String?
     private(set) var error: String?
@@ -74,8 +75,10 @@ final class AppModel {
     init() throws {
         let support = URL.applicationSupportDirectory.appending(path: "Relic")
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        let rate = UserDefaults.standard.object(forKey: "requestsPerSecond") as? Double ?? 2
         indexer = CatalogIndexer(
             store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
+            client: MinervaClient(requestsPerSecond: rate),
             torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
         transfers = try TransferManager(indexer: indexer, support: support)
         library = LibraryModel(indexer: indexer, support: support)
@@ -103,7 +106,7 @@ final class AppModel {
     }
 
     func download(_ files: [CatalogFile]) async {
-        await run(files.count == 1 ? "Adding \(files[0].name)…" : "Adding \(files.count) files…") {
+        await run(files.count == 1 ? String(localized: "Adding \(files[0].name)…") : String(localized: "Adding \(files.count) files…")) {
             for file in files { try await self.transfers.download(file) }
         }
     }
@@ -119,12 +122,12 @@ final class AppModel {
     }
 
     var title: String {
-        if searchResults != nil { return "Search" }
+        if searchResults != nil { return String(localized: "Search") }
         return path.split(separator: "/").last.map(String.init) ?? "Minerva"
     }
     var subtitle: String {
-        if searchResults != nil { return "\(rows.count) results" }
-        return [path.isEmpty ? nil : path, files.isEmpty ? nil : "\(files.count) files"]
+        if searchResults != nil { return String(localized: "\(rows.count) results") }
+        return [path.isEmpty ? nil : path, files.isEmpty ? nil : String(localized: "\(files.count) files")]
             .compactMap(\.self).joined(separator: " · ")
     }
 
@@ -134,7 +137,8 @@ final class AppModel {
     }
 
     func start() async {
-        await run("Loading collections…") {
+        Appearance.apply(UserDefaults.standard.string(forKey: "appearance") ?? "system")
+        await run(String(localized: "Loading collections…")) {
             try await self.indexer.refresh("")
             self.collections = try self.store.folders(in: "")
         }
@@ -151,7 +155,7 @@ final class AppModel {
         self.path = path
         folders = []
         files = []
-        await run("Reading \(path)…") {
+        await run(String(localized: "Reading \(path)…")) {
             try await self.indexer.refresh(path)
             guard self.path == path else { return }
             self.folders = try self.store.folders(in: path)
@@ -176,7 +180,7 @@ final class AppModel {
         }
         pinned.append(path)
         Task {
-            await run("Indexing \(path)…") {
+            await run(String(localized: "Indexing \(path)…")) {
                 try await self.indexer.sync(path)
                 if self.path == path { self.files = try self.store.files(in: path) }
             }
@@ -195,7 +199,7 @@ final class AppModel {
         searchTask = Task {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
-            await run("Searching Minerva…") {
+            await run(String(localized: "Searching Minerva…")) {
                 let online = try await self.indexer.client.search(query).hits
                 guard !Task.isCancelled, self.searchText.trimmingCharacters(in: .whitespaces) == query else { return }
                 let known = Set(self.searchResults?.map(\.path) ?? [])

@@ -47,7 +47,9 @@ final class TransferManager {
     private(set) var killSwitchEngaged = false
 
     var maxActive: Int { max(1, UserDefaults.standard.integer(forKey: "maxActive").nonZero ?? 3) }
+    /// 0 = seed forever.
     var ratioGoal: Double { UserDefaults.standard.object(forKey: "ratioGoal") as? Double ?? 1.0 }
+    var listenPort: Int { UserDefaults.standard.integer(forKey: "listenPort").nonZero ?? 6881 }
     /// Local folder for a catalog folder path (the collection's mapping).
     var folderFor: @MainActor (String) -> URL = { path in
         FileManager.default.homeDirectoryForCurrentUser.appending(path: "Games/Relic")
@@ -55,7 +57,9 @@ final class TransferManager {
     }
     var boundInterface: String? {
         didSet {
-            UserDefaults.standard.set(boundInterface, forKey: "bindInterface")
+            if UserDefaults.standard.string(forKey: "bindInterface") != boundInterface {
+                UserDefaults.standard.set(boundInterface, forKey: "bindInterface")
+            }
             applyInterface()
         }
     }
@@ -72,10 +76,7 @@ final class TransferManager {
         listFile = support.appending(path: "transfers.json")
         let bound = UserDefaults.standard.string(forKey: "bindInterface")
         boundInterface = bound
-        session = try TorrentSession(
-            resumeDirectory: support.appending(path: "resume"),
-            listenInterfaces: bound.map { "\($0):6881" },
-            outgoingInterfaces: bound)
+        session = try TorrentSession(resumeDirectory: support.appending(path: "resume"))
         if let data = try? Data(contentsOf: listFile),
            let saved = try? JSONDecoder().decode([Transfer].self, from: data) {
             transfers = saved
@@ -85,6 +86,10 @@ final class TransferManager {
             start(at: i)
         }
         Self.current = self
+        applySettings()
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { self.applySettings() }
+        }
         watchInterfaces()
         Task { [weak self] in
             while let self {
@@ -193,7 +198,8 @@ final class TransferManager {
             let seeding = transfers.indices.filter { transfers[$0].torrentId == id && transfers[$0].state == .seeding }
             let downloading = transfers.contains { $0.torrentId == id && $0.state == .downloading }
             // ponytail: ratio is per torrent (libtorrent's unit), not per file.
-            if !seeding.isEmpty, !downloading, s.totalDone > 0, Double(s.uploaded) >= ratioGoal * Double(s.totalDone) {
+            if ratioGoal > 0, !seeding.isEmpty, !downloading, s.totalDone > 0,
+               Double(s.uploaded) >= ratioGoal * Double(s.totalDone) {
                 session.setPaused(true, torrent: id)
                 for j in seeding { transfers[j].state = .done }
             }
@@ -204,7 +210,7 @@ final class TransferManager {
         globalRatio = downloaded > 0 ? Double(uploaded) / Double(downloaded) : 0
         if !finished.isEmpty {
             pump()
-            notify(finished)
+            if UserDefaults.standard.object(forKey: "notifyOnComplete") as? Bool ?? true { notify(finished) }
         }
         ticks += 1
         if ticks % 60 == 0 { session.saveResumeData() }
@@ -235,7 +241,7 @@ final class TransferManager {
 
     private func notify(_ names: [String]) {
         let content = UNMutableNotificationContent()
-        content.title = names.count == 1 ? "Download complete" : "\(names.count) downloads complete"
+        content.title = names.count == 1 ? String(localized: "Download complete") : String(localized: "\(names.count) downloads complete")
         content.body = names.joined(separator: "\n")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
@@ -243,7 +249,8 @@ final class TransferManager {
     /// Kill switch: when the bound interface (e.g. the VPN's utun) disappears, everything pauses.
     private func watchInterfaces() {
         pathMonitor.pathUpdateHandler = { path in
-            let names = path.availableInterfaces.map(\.name)
+            var seen = Set<String>()
+            let names = path.availableInterfaces.map(\.name).filter { seen.insert($0).inserted }
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.interfaces = names
@@ -253,8 +260,18 @@ final class TransferManager {
         pathMonitor.start(queue: .global(qos: .utility))
     }
 
+    /// Port, rate limits and interface from the settings (UserDefaults).
+    private func applySettings() {
+        let kb = { (key: String) in UserDefaults.standard.integer(forKey: key) * 1024 }
+        session.setRateLimits(download: kb("downloadLimitKB"), upload: kb("uploadLimitKB"))
+        let bound = UserDefaults.standard.string(forKey: "bindInterface")
+        if bound != boundInterface { boundInterface = bound } else { applyInterface() }
+    }
+
     private func applyInterface() {
-        session.setInterfaces(listen: boundInterface.map { "\($0):6881" }, outgoing: boundInterface)
+        let port = listenPort
+        session.setInterfaces(listen: boundInterface.map { "\($0):\(port)" } ?? "0.0.0.0:\(port),[::]:\(port)",
+                              outgoing: boundInterface)
         let engage = boundInterface.map { !interfaces.isEmpty && !interfaces.contains($0) } ?? false
         if engage != killSwitchEngaged {
             killSwitchEngaged = engage

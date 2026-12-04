@@ -91,6 +91,13 @@ void rt_set_session_paused(rt_session *session, int paused) {
     else session->ses.resume();
 }
 
+void rt_set_rate_limits(rt_session *session, int download, int upload) {
+    lt::settings_pack pack;
+    pack.set_int(lt::settings_pack::download_rate_limit, download);
+    pack.set_int(lt::settings_pack::upload_rate_limit, upload);
+    session->ses.apply_settings(std::move(pack));
+}
+
 int rt_file_index(const char *torrent_path, const char *relative_path, char *error, size_t error_len) {
     try {
         auto const atp = lt::load_torrent_file(torrent_path);

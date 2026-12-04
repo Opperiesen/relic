@@ -123,6 +123,14 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 2. Scène `Settings` : Général, Dossiers, Réseau, Index
 3. String Catalog FR + EN complet
 
+**Résultats (4 déc. 2026)** — J7 fait :
+- Assistant en 3 étapes (feuille au premier lancement) : dossier des jeux + association de dossiers existants, objectif de ratio + limite d'envoi, interface réseau
+- Réglages ⌘, : Général (apparence, langue, ouverture à la connexion via `SMAppService`, notifications), Dossiers (dossier des jeux, dossiers choisis à la main, épinglés), Réseau (interface, port, simultanés, ratio dont « Toujours », limites ↓/↑), Index (stats, réindexation, TTL, requêtes/s, cache des torrents)
+- Moteur : limites de débit (`rt_set_rate_limits`), port d'écoute réglable
+- `Localizable.xcstrings` : 185 chaînes, toutes traduites en français ; testé en français (assistant, réglages, fenêtre principale)
+- Non traduits : les messages d'erreur de `DeviceKit` (dans le package, en anglais)
+- Non testé : « Ouvrir à la connexion » (app signée ad hoc, peut être refusé par macOS ; l'erreur s'affiche alors dans les réglages)
+
 ### J8 — Publication · 1 à 2 jours
 1. `release.yml` sur tag : xcframework depuis le cache, archive, signature ad hoc, zip, appcast Sparkle signé EdDSA, GitHub Release
 2. Tap Homebrew `opperiesen/homebrew-tap` avec le cask `relic`

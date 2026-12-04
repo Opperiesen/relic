@@ -22,6 +22,7 @@ struct ContentView: View {
             }
         }
         .task { await model.start() }
+        .sheet(isPresented: $model.showOnboarding) { OnboardingView() }
         .onChange(of: model.sidebarSelection) { _, path in
             if let path { Task { await model.open(path) } }
         }
