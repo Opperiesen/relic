@@ -1,9 +1,14 @@
+import Sparkle
 import SwiftUI
 
 @main
 struct RelicApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @State private var model: AppModel? = try? AppModel()
+    /// Sparkle only starts in builds that carry an EdDSA public key (release builds); dev builds have none.
+    private let updater = SPUStandardUpdaterController(
+        startingUpdater: !(Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String ?? "").isEmpty,
+        updaterDelegate: nil, userDriverDelegate: nil)
 
     var body: some Scene {
         WindowGroup(id: "main") {
@@ -14,6 +19,12 @@ struct RelicApp: App {
             } else {
                 ContentUnavailableView("Relic can’t open its index", systemImage: "externaldrive.badge.exclamationmark",
                                        description: Text("~/Library/Application Support/Relic is not writable."))
+            }
+        }
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updater.checkForUpdates(nil) }
+                    .disabled(!updater.updater.canCheckForUpdates)
             }
         }
         Settings {
