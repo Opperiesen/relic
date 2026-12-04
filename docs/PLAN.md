@@ -1,0 +1,100 @@
+# Relic — plan d'implémentation v1
+
+Client macOS natif pour Minerva Archive. Maquette : https://claude.ai/artifact/KYcGpf4ZpGLk9Nw4NgCBVE
+Décisions : post-it bleu du canvas (grill du 4 déc. 2026).
+
+Ordre = risque décroissant. Le jalon 1 valide les deux inconnues techniques avant d'écrire la moindre UI.
+
+## Structure du dépôt `relic`
+
+```
+relic/
+├─ Relic.xcodeproj            app SwiftUI, macOS 26, arm64
+├─ Relic/                     vues, scènes (WindowGroup, Settings, MenuBarExtra), String Catalog FR/EN
+├─ Packages/RelicCore/        package SPM local, Swift 6 strict
+│  ├─ MinervaKit/             lecture HTML, modèles, index GRDB + FTS5, limiteur 2 req/s
+│  ├─ TorrentEngine/          façade Swift → façade C++ → libtorrent
+│  ├─ LibraryKit/             scan dossiers, correspondance nom+taille, hash à la demande
+│  └─ DeviceKit/              détection volumes, profils, conversion, manifeste par appareil
+├─ Profiles/*.json            profils de cible (onion.json, minui.json…)
+├─ Vendor/libtorrent/         script CMake → LibTorrent.xcframework (non versionné, cache CI)
+├─ Tests/Fixtures/minerva/    pages HTML enregistrées
+└─ .github/workflows/         ci.yml, release.yml
+```
+
+Dépendances : GRDB, SwiftSoup (HTML), ZIPFoundation, Sparkle. Rien d'autre.
+
+## Jalons
+
+### J0 — Amorçage · ½ jour
+1. Créer le dépôt `relic` (MIT), le projet Xcode `io.github.opperiesen.relic` et le package `RelicCore`
+2. `ci.yml` : build + `swift test` sur runner macOS à chaque PR
+
+Fini quand : la CI est verte sur une app vide.
+
+### J1 — Spike torrent + Minerva · 3 à 4 jours ⚠ risque principal
+1. Script `Vendor/libtorrent/build.sh` : libtorrent 2.0.x + Boost + OpenSSL, statique arm64 → `.xcframework`
+2. Façade C++ minimale (`session`, `add_torrent`, priorités de fichiers, `rename_file`, alertes, resume data) exposée via l'interop C++ de Swift
+3. Vérifier sur le vrai torrent `No-Intro - Nintendo - Game Boy Advance` :
+   - l'infohash est le même pour tous les fichiers du dossier
+   - `so=<index>` du magnet = index de fichier libtorrent
+   - un seul fichier se télécharge, atterrit dans `~/Jeux/GBA/` et se seed depuis là
+4. Lire `/browse/…` et `/rom?id=…` avec SwiftSoup, enregistrer les pages en fixtures
+
+Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (4 Mo) dans un dossier choisi et passe en seed.
+Si l'infohash varie par fichier : on modélise « un torrent par fichier », le reste du plan ne change pas.
+
+### J2 — MinervaKit · 2 à 3 jours
+1. Modèles : `Collection`, `Folder`, `RomEntry` (nom, taille, id, index dans le torrent, tags No-Intro parsés : région, langues, démo, bêta, proto)
+2. Schéma GRDB + table FTS5 sur les noms ; cache par dossier avec date, TTL 7 jours
+3. `actor RateLimiter` à 2 req/s ; synchro complète des systèmes épinglés en arrière-plan
+4. Recherche : FTS5 local, puis `/search` Minerva si en ligne
+5. Tests sur fixtures : parsing, tags, TTL
+
+### J3 — Coquille de l'app · 3 jours
+1. `NavigationSplitView` : barre latérale (Bibliothèque, Appareils, Collections, épinglés), `Table` des fichiers, inspecteur
+2. Filtres région / démos / bêtas / manquants seuls, multi-sélection, barre « Télécharger »
+3. Liquid Glass natif (`.glassEffect`, barres d'outils système), clair/sombre, accent système
+
+### J4 — Transferts et seed · 3 à 4 jours
+1. File d'attente (3 simultanés), écran Transferts, objectif de ratio 1.0
+2. `MenuBarExtra` ; politique d'activation : icône Dock masquée sans fenêtre, quitter si rien ne tourne
+3. Assertion anti-veille (IOKit), notifications de fin
+4. Liaison d'interface (`outgoing_interfaces` / `listen_interfaces`) + coupure via `NWPathMonitor`
+5. Persistance des resume data : relancer l'app reprend tout sans re-vérifier
+
+### J5 — LibraryKit · 2 jours
+1. Scan des dossiers par système, correspondance nom + taille avec l'index
+2. Hash à la demande (CRC32 / SHA-1) comparé à la page `/rom`
+3. Surveillance FSEvents → rescan incrémental ; écran « Ma collection »
+
+### J6 — Appareils · 4 jours
+1. Détection des montages (`NSWorkspace.didMountNotification`) + fichiers marqueurs → profil proposé
+2. Format des profils JSON (dossier par système, formats acceptés, règles dézip / numérotation / `.m3u`) + 10 profils
+3. Pipeline de conversion : dézip (ZIPFoundation), bin/cue → CHD / ISO via `chdman` détecté dans Homebrew
+4. Manifeste par appareil (ce que Relic a copié), copie incrémentale en ajout seul, retrait explicite
+5. « Télécharger et copier sur… » : enchaîne téléchargement → conversion → copie
+
+### J7 — Premier lancement, Réglages, langues · 2 jours
+1. Assistant 3 étapes (dossiers, partage, réseau)
+2. Scène `Settings` : Général, Dossiers, Réseau, Index
+3. String Catalog FR + EN complet
+
+### J8 — Publication · 1 à 2 jours
+1. `release.yml` sur tag : xcframework depuis le cache, archive, signature ad hoc, zip, appcast Sparkle signé EdDSA, GitHub Release
+2. Tap Homebrew `opperiesen/homebrew-tap` avec le cask `relic`
+3. README : installation, avertissement Gatekeeper, rappel du seed
+
+## Estimation
+
+~21 à 25 jours de dev effectifs. J1 peut doubler si la compilation de libtorrent résiste : c'est pour ça qu'il passe en premier.
+
+## Risques
+
+| Risque | Parade |
+|---|---|
+| Compilation libtorrent/Boost/OpenSSL pénible | Spike J1 d'abord ; repli : client externe (qBittorrent WebUI) derrière la même façade `TorrentEngine` |
+| Minerva change son HTML | Parsing isolé dans MinervaKit, fixtures en CI, message « index en mode dégradé » |
+| Minerva bloque les clients automatisés | 2 req/s, User-Agent `Relic/<version>` générique, cache agressif ; contacter l'équipe avant la v1 publique |
+| Torrents de dossier énormes (PS2 : 17 To) | Métadonnées seules + priorité 0 partout sauf les fichiers choisis ; vérifier la taille des `.torrent` au J1 |
+| `chdman` absent | Conversion désactivée avec un lien `brew install rom-tools` (paquet à confirmer au J6) |
