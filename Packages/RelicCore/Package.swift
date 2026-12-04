@@ -15,7 +15,11 @@ let package = Package(
         .package(url: "https://github.com/weichsel/ZIPFoundation", from: "0.9.19"),
     ],
     targets: [
-        .target(name: "MinervaKit", dependencies: [.product(name: "GRDB", package: "GRDB.swift")]),
+        .target(
+            name: "MinervaKit",
+            dependencies: [.product(name: "GRDB", package: "GRDB.swift")],
+            resources: [.process("Resources")]
+        ),
         .testTarget(
             name: "MinervaKitTests",
             dependencies: ["MinervaKit"],

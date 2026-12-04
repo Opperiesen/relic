@@ -167,6 +167,15 @@ Recherche en ligne qui échouait sur un `so_id` nul, unités de taille mélangé
 ### J9 — Modèle de catalogue
 Consoles, regroupement par jeu, meilleure version, correspondances FR → EN, Arcade FinalBurn Neo.
 
+**Résultats (4 déc. 2026)** — J9 fait (modèle seul, l'interface arrive en J10) :
+- `Platform` : 36 consoles par fabricant (Nintendo, Sony, Sega, NEC, SNK, Atari, Bandai, Coleco, Arcade), chacune liée à son dossier No-Intro ou Redump ; tous les dossiers vérifiés sur Minerva
+- `GameCatalog.games` : un jeu par titre, éditions regroupées (disques d'une même édition ensemble) ; masque BIOS, démos, bêtas, protos, `Unl`, `Pirate`, `Aftermarket`, `Hack`
+- Meilleure version : langue de l'utilisateur, puis région (un pays compte pour son continent), original avant clone, dernière révision
+- Éditions dans une autre langue que celle de l'utilisateur, l'anglais ou le japonais masquées : les éditions allemande, espagnole, italienne de Pokémon disparaissent pour un Français. Sur l'index réel : GBA 3 688 fichiers → 1 938 jeux, GBC 2 354 → 1 064
+- `aliases-fr.json` : titres No-Intro français ↔ anglais (Pokémon, Golden Sun…), pour regrouper les éditions et chercher dans les deux langues
+- Arcade : titres lisibles tirés du DAT FinalBurn Neo (`scripts/update-arcade-titles.py` → `fbneo-arcade.json`) ; clones renommés (hacks) masqués ; BIOS requis par jeu (`neogeo`…). 8 925 zips → 2 663 jeux
+- Limites connues : les éditions localisées sans entrée dans `aliases-fr.json` restent séparées (une liste de clones No-Intro, comme celle de Retool, ferait mieux) ; Pac-Man apparaît sous son titre parent « Puck Man »
+
 ### J10 — Interface
 Accueil console en grille, jaquettes, fiche de jeu, recherche tolérante.
 
@@ -175,6 +184,7 @@ Assistant matériel, « Mettre sur ma console », file « à copier », BIOS en 
 
 ### J12 — Finitions et 0.2.0
 Mode avancé, partage sans jargon, test de bout en bout sur la Miyoo, release 0.2.0.
+Aussi : la fenêtre de mise à jour Sparkle affiche toute la page GitHub de la release ; lui donner des notes de version seules (description HTML dans l'appcast).
 
 ## Estimation
 
