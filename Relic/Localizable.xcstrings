@@ -891,6 +891,16 @@
         }
       }
     },
+    "Minerva didn’t answer: showing local results only.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minerva ne répond pas : résultats locaux seulement."
+          }
+        }
+      }
+    },
     "Minerva has no download servers: every file comes from other people. Seeding to ratio 1.0 gives back what you took.": {
       "localizations": {
         "fr": {
