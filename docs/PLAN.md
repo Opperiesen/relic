@@ -136,6 +136,12 @@ Fini quand : un test d'intégration télécharge `Advance Wars (Europe)…zip` (
 2. Tap Homebrew `opperiesen/homebrew-tap` avec le cask `relic`
 3. README : installation, avertissement Gatekeeper, rappel du seed
 
+**Résultats (4 déc. 2026)** — J8 fait :
+- Sparkle 2.10 ; l'updater ne démarre que si `SPARKLE_PUBLIC_KEY` est renseignée (builds de dev : menu grisé, aucune alerte)
+- Appcast = asset de la Release (`releases/latest/download/appcast.xml`) : ni gh-pages ni second dépôt
+- Cask dans ce dépôt (`Casks/relic.rb`, `version :latest`, retrait de la quarantaine en postflight) : pas de dépôt `homebrew-tap` à maintenir
+- Clé EdDSA : `scripts/setup-sparkle-keys.sh` (Trousseau + secret `SPARKLE_ED_PRIVATE_KEY`), à lancer une fois avant le premier tag
+
 ## Estimation
 
 ~21 à 25 jours de dev effectifs. J1 peut doubler si la compilation de libtorrent résiste : c'est pour ça qu'il passe en premier.

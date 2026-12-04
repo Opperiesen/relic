@@ -7,6 +7,9 @@ options:
 packages:
   RelicCore:
     path: Packages/RelicCore
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.10.0"
 targets:
   Relic:
     type: application
@@ -21,12 +24,16 @@ targets:
         product: LibraryKit
       - package: RelicCore
         product: DeviceKit
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.opperiesen.relic
         ARCHS: arm64
         SWIFT_VERSION: "6.0"
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Relic/Info.plist
+        # Sparkle EdDSA public key, set by scripts/setup-sparkle-keys.sh. Empty = updater off.
+        SPARKLE_PUBLIC_KEY: ""
         INFOPLIST_KEY_CFBundleDisplayName: Relic
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         SWIFT_EMIT_LOC_STRINGS: YES

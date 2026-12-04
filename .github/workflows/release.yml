@@ -1,0 +1,61 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: [self-hosted, relic]
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache libtorrent framework
+        id: lt-cache
+        uses: actions/cache@v4
+        with:
+          path: Packages/RelicCore/Vendor/RelicTorrent.xcframework
+          key: relictorrent-${{ runner.os }}-${{ hashFiles('scripts/build-libtorrent.sh', 'Packages/RelicCore/Native/**') }}
+      - name: Build libtorrent framework
+        if: steps.lt-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-libtorrent.sh
+      - name: Archive
+        run: |
+          if grep -q 'SPARKLE_PUBLIC_KEY: ""' project.yml; then echo "::error::Run scripts/setup-sparkle-keys.sh first"; exit 1; fi
+          xcodegen generate
+          xcodebuild archive -project Relic.xcodeproj -scheme Relic -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath build/Relic.xcarchive \
+            -clonedSourcePackagesDirPath build/spm \
+            MARKETING_VERSION="${VERSION#v}" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+          codesign --verify --deep --strict build/Relic.xcarchive/Products/Applications/Relic.app
+          ditto -c -k --keepParent build/Relic.xcarchive/Products/Applications/Relic.app build/Relic.zip
+      - name: Sign update and write appcast
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          SIG="$(echo "$SPARKLE_ED_PRIVATE_KEY" | build/spm/artifacts/sparkle/Sparkle/bin/sign_update --ed-key-file - build/Relic.zip)"
+          cat > build/appcast.xml <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+            <channel>
+              <title>Relic</title>
+              <item>
+                <title>${VERSION}</title>
+                <pubDate>$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')</pubDate>
+                <sparkle:version>${{ github.run_number }}</sparkle:version>
+                <sparkle:shortVersionString>${VERSION#v}</sparkle:shortVersionString>
+                <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+                <sparkle:releaseNotesLink>https://github.com/${{ github.repository }}/releases/tag/${VERSION}</sparkle:releaseNotesLink>
+                <enclosure url="https://github.com/${{ github.repository }}/releases/download/${VERSION}/Relic.zip" type="application/octet-stream" ${SIG}/>
+              </item>
+            </channel>
+          </rss>
+          XML
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$VERSION" build/Relic.zip build/appcast.xml --title "Relic ${VERSION#v}" --generate-notes
