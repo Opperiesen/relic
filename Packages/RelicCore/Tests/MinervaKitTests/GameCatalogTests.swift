@@ -93,4 +93,26 @@ private let english = GamePreferences(language: "En", regions: ["USA", "Europe",
         #expect(Platform.platform(forFolder: "Redump/Sony - PlayStation")?.name == "PlayStation")
         #expect(Platform.makers.first == "Nintendo")
     }
+
+    @Test func searchToleratesAccentsTyposAndOtherLanguages() {
+        let game = GameCatalog.games(from: files(["Pokemon - Emerald Version (USA, Europe).zip",
+                                                  "Pokemon - Version Emeraude (France).zip"]),
+                                     platform: gba, preferences: french)[0]
+        for query in ["pokemon emeraude", "Pokémon Émeraude", "pokemno emerald", "emer", "POKEMON"] {
+            #expect(GameCatalog.matches(game, query: query), "\(query)")
+        }
+        for query in ["ruby", "pokemon rubis", "emr"] {
+            #expect(!GameCatalog.matches(game, query: query), "\(query)")
+        }
+        #expect(GameCatalog.isTypo("emerad", of: "emeraude"))
+        #expect(!GameCatalog.isTypo("zelda", of: "metroid"))
+    }
+
+    @Test func coverURLsFollowLibretroNaming() {
+        let game = GameCatalog.games(from: files(["Pokemon - Version Emeraude (France).zip"]), platform: gba, preferences: french)[0]
+        #expect(GameCatalog.coverURLs(for: game, on: gba).first?.absoluteString ==
+            "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Pokemon%20-%20Version%20Emeraude%20(France).png")
+        let sf2 = GameCatalog.games(from: files(["sf2.zip"], folder: "FinalBurn Neo/arcade"), platform: arcade, preferences: french)[0]
+        #expect(GameCatalog.coverURLs(for: sf2, on: arcade).first?.lastPathComponent == "Street Fighter II_ The World Warrior (World 910522).png")
+    }
 }

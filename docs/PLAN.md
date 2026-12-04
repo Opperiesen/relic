@@ -179,6 +179,15 @@ Consoles, regroupement par jeu, meilleure version, correspondances FR → EN, Ar
 ### J10 — Interface
 Accueil console en grille, jaquettes, fiche de jeu, recherche tolérante.
 
+**Résultats (4 déc. 2026)** — J10 fait :
+- Barre latérale par fabricant (36 consoles + Arcade) ; Relic s'ouvre sur la dernière console vue (Game Boy Advance au premier lancement)
+- Page console : grille de jaquettes, une case par jeu, « Dans ma collection » quand tous les fichiers de la version sont là
+- Jaquettes : dépôts GitHub libretro-thumbnails (le serveur thumbnails.libretro.com est vide), essai des 4 meilleures versions, liens symboliques git suivis, image réduite à 512 px et mise en cache dans `~/Library/Caches/Relic/covers`
+- Fiche de jeu : jaquette, Télécharger, ajout à un appareil (menu existant), version choisie (région · langue), autres versions repliées, note BIOS pour l'arcade, phrase sur le partage
+- Recherche dans la console : accents ignorés, une faute de frappe tolérée par mot de 4 lettres ou plus, titres FR/EN des alias, titres lisibles de l'arcade (« pokemno emeraud » trouve Pokémon Émeraude)
+- Mode avancé (Réglages › Général, désactivé par défaut) : collections Minerva brutes et dossiers épinglés dans la barre latérale
+- Arcade : 2 414 jeux affichés ; programmes de test masqués
+
 ### J11 — Parcours appareil
 Assistant matériel, « Mettre sur ma console », file « à copier », BIOS en option.
 
