@@ -11,7 +11,27 @@ struct ContentView: View {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240)
         } detail: {
-            FileTableView()
+            if model.showsTransfers {
+                TransfersView()
+            } else {
+                browser
+            }
+        }
+        .task { await model.start() }
+        .onChange(of: model.sidebarSelection) { _, path in
+            if let path { Task { await model.open(path) } }
+        }
+        .onChange(of: model.selection) { Task { await model.inspectSelection() } }
+        .onAppear { NSApp.setActivationPolicy(.regular) }
+        .onDisappear {
+            // Window closed while transfers run: keep going from the menu bar, without a Dock icon.
+            if model.transfers.hasActivity { NSApp.setActivationPolicy(.accessory) }
+        }
+    }
+
+    @ViewBuilder private var browser: some View {
+        @Bindable var model = model
+        FileTableView()
                 .navigationTitle(model.title)
                 .navigationSubtitle(model.subtitle)
                 .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search Minerva")
@@ -20,6 +40,12 @@ struct ContentView: View {
                     ToolbarItem(placement: .navigation) {
                         Button("Up", systemImage: "chevron.up") { Task { await model.goUp() } }
                             .disabled(model.path.isEmpty)
+                    }
+                    ToolbarItem {
+                        Button("Download", systemImage: "arrow.down.circle") {
+                            Task { await model.download(model.selectedFiles) }
+                        }
+                        .disabled(model.selectedFiles.isEmpty)
                     }
                     ToolbarItem {
                         FilterMenu(filter: $model.filter)
@@ -33,12 +59,6 @@ struct ContentView: View {
                         .inspectorColumnWidth(min: 260, ideal: 300)
                 }
                 .overlay(alignment: .bottom) { StatusBar() }
-        }
-        .task { await model.start() }
-        .onChange(of: model.sidebarSelection) { _, path in
-            if let path { Task { await model.open(path) } }
-        }
-        .onChange(of: model.selection) { Task { await model.inspectSelection() } }
     }
 }
 

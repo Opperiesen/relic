@@ -6,6 +6,11 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.sidebarSelection) {
+            Section("Library") {
+                Label("Transfers", systemImage: "arrow.down.circle")
+                    .badge(model.transfers.activeCount)
+                    .tag(AppModel.transfersTag)
+            }
             if !model.pinned.isEmpty {
                 Section("Pinned") {
                     ForEach(model.pinned, id: \.self) { path in
