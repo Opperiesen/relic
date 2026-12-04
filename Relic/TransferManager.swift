@@ -37,6 +37,9 @@ final class TransferManager {
     private let indexer: CatalogIndexer
     private let listFile: URL
 
+    /// Called when files finish downloading (the app copies them to plugged-in devices).
+    var onFinish: (() -> Void)?
+
     private(set) var transfers: [Transfer] = [] {
         didSet { save() }
     }
@@ -198,8 +201,9 @@ final class TransferManager {
             let seeding = transfers.indices.filter { transfers[$0].torrentId == id && transfers[$0].state == .seeding }
             let downloading = transfers.contains { $0.torrentId == id && $0.state == .downloading }
             // ponytail: ratio is per torrent (libtorrent's unit), not per file.
-            if ratioGoal > 0, !seeding.isEmpty, !downloading, s.totalDone > 0,
-               Double(s.uploaded) >= ratioGoal * Double(s.totalDone) {
+            let sharing = UserDefaults.standard.object(forKey: "shareGames") as? Bool ?? true
+            if !seeding.isEmpty, !downloading, s.totalDone > 0,
+               !sharing || (ratioGoal > 0 && Double(s.uploaded) >= ratioGoal * Double(s.totalDone)) {
                 session.setPaused(true, torrent: id)
                 for j in seeding { transfers[j].state = .done }
             }
@@ -210,6 +214,7 @@ final class TransferManager {
         globalRatio = downloaded > 0 ? Double(uploaded) / Double(downloaded) : 0
         if !finished.isEmpty {
             pump()
+            onFinish?()
             if UserDefaults.standard.object(forKey: "notifyOnComplete") as? Bool ?? true { notify(finished) }
         }
         ticks += 1

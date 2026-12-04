@@ -22,7 +22,7 @@ private let onion = DeviceProfile.builtIn.first { $0.id == "onion" }!
     #expect(DeviceProfile.builtIn.count == 10)
     #expect(DeviceProfile.builtIn.allSatisfy { !$0.systems.isEmpty })
     // Keys are Minerva folder paths.
-    #expect(DeviceProfile.builtIn.allSatisfy { $0.systems.keys.allSatisfy { $0.hasPrefix("No-Intro/") || $0.hasPrefix("Redump/") } })
+    #expect(DeviceProfile.builtIn.allSatisfy { $0.systems.keys.allSatisfy { $0.hasPrefix("No-Intro/") || $0.hasPrefix("Redump/") || $0.hasPrefix("FinalBurn Neo/") } })
 }
 
 @Test func detectsProfileByMarkers() throws {

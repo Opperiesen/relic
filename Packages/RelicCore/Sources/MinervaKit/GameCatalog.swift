@@ -109,12 +109,12 @@ public enum GameCatalog {
 
     /// Whether a game matches what the user typed: every word starts a word of one of its titles
     /// (any edition, French or English alias), accents ignored, one typo allowed in words of 4+ letters.
-    public static func matches(_ game: Game, query: String) -> Bool {
+    public static func matches(_ game: Game, query: String, allowTypos: Bool = true) -> Bool {
         let titles = Set(game.releases.map(\.title)).map(words)
         return searchQueries(for: query).contains { q in
             let wanted = words(q)
             return titles.contains { title in
-                wanted.allSatisfy { w in title.contains { word in word.hasPrefix(w) || isTypo(w, of: word) } }
+                wanted.allSatisfy { w in title.contains { word in word.hasPrefix(w) || (allowTypos && isTypo(w, of: word)) } }
             }
         }
     }

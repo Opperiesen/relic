@@ -1,3 +1,4 @@
+import DeviceKit
 import MinervaKit
 import ServiceManagement
 import SwiftUI
@@ -6,11 +7,68 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             Tab("General", systemImage: "gearshape") { GeneralSettings() }
+            Tab("Games", systemImage: "gamecontroller") { GamesSettings() }
             Tab("Folders", systemImage: "folder") { FolderSettings() }
             Tab("Network", systemImage: "network") { NetworkSettings() }
             Tab("Index", systemImage: "list.bullet.rectangle") { IndexSettings() }
         }
         .frame(width: 620, height: 460)
+    }
+}
+
+private struct GamesSettings: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("gameLanguage") private var language = GamePreferencesDefaults.language
+    @AppStorage("gameRegionOrder") private var regionOrder = "Europe,USA,Japan"
+    @AppStorage("shareGames") private var share = true
+    @AppStorage("downloadBIOS") private var downloadBIOS = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("My console", selection: Binding(
+                    get: { model.devices.myDevice?.profileId ?? "" },
+                    set: { id in
+                        let profile = DeviceProfile.builtIn.first { $0.id == id }
+                        model.devices.choose(profileId: profile?.id, name: profile.map(shortName) ?? "")
+                    })) {
+                    Text("Just on my Mac").tag("")
+                    ForEach(DeviceProfile.builtIn) { Text("\($0.devices) (\($0.name))").tag($0.id) }
+                }
+            }
+            Section {
+                Picker("Game language", selection: $language) {
+                    Text(verbatim: "Français").tag("Fr")
+                    Text(verbatim: "English").tag("En")
+                    Text(verbatim: "Español").tag("Es")
+                    Text(verbatim: "Deutsch").tag("De")
+                    Text(verbatim: "Italiano").tag("It")
+                }
+                RegionOrderPicker(selection: $regionOrder)
+            }
+            .onChange(of: language) { reload() }
+            .onChange(of: regionOrder) { reload() }
+            Section {
+                Toggle(isOn: $share) {
+                    Text("Share my games with others")
+                    Text("While Relic is open, it sends back what you downloaded, as much as you received. That’s what keeps Minerva alive.")
+                }
+            }
+            Section {
+                Toggle(isOn: $downloadBIOS) {
+                    Text("Also download the BIOS a game needs")
+                    Text("Some arcade games (Neo Geo…) don’t start without their BIOS. Relic adds it next to the game on your console.")
+                }
+                if downloadBIOS {
+                    Text("Only use the BIOS of systems you own.").font(.callout).foregroundStyle(.orange)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func reload() {
+        Task { if let platform = model.platform { await model.load(platform) } }
     }
 }
 
