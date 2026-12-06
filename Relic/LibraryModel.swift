@@ -27,6 +27,7 @@ final class LibraryModel {
     private let indexer: CatalogIndexer
     private let verifiedFile: URL
     private var watchers: [String: DispatchSourceFileSystemObject] = [:]
+    private var rescans: [String: Task<Void, Never>] = [:]
 
     private(set) var systems: [System] = []
     /// By `CatalogFile.path`, for every scanned system.
@@ -107,32 +108,57 @@ final class LibraryModel {
             let named = (try? indexer.store.folders(named: dir.lastPathComponent)) ?? []
             if named.count == 1 { paths.insert(named[0].path) }
         }
-        for path in paths.sorted() { await scan(path) }
+        await scan(paths.sorted())
     }
 
-    func scan(_ path: String) async {
-        let local = localFolder(for: path)
-        progress = String(localized: "Scanning \(local.lastPathComponent)…")
+    func scan(_ path: String) async { await scan([path]) }
+
+    /// Matches the folders in parallel off the main thread, then applies every result at once:
+    /// one status change (so one rebuild of the consoles' boards) and one recount.
+    private func scan(_ paths: [String]) async {
+        guard !paths.isEmpty else { return }
+        let folders = paths.map { ($0, localFolder(for: $0)) }
+        progress = paths.count == 1 ? String(localized: "Scanning \(folders[0].1.lastPathComponent)…")
+            : String(localized: "Scanning your games…")
         defer { progress = nil }
-        do {
-            // Exact sizes need the folder's listing and torrent.
-            try await indexer.refresh(path)
-            if try indexer.store.files(in: path).contains(where: { $0.size == nil }) {
-                try await indexer.loadTorrent(for: path)
+        let indexer = indexer
+        let results = await withTaskGroup(of: (String, URL, [CatalogFile], SystemMatch)?.self) { group in
+            for (path, local) in folders {
+                group.addTask {
+                    guard let (catalog, match) = try? await Self.match(path, local: local, indexer: indexer) else { return nil }
+                    return (path, local, catalog, match)
+                }
             }
-            // Fan translations live in the console's folder too: match the ones already listed.
-            let translations = try (Platform.platform(forFolder: path)?.translations ?? [])
-                .flatMap { try indexer.store.files(in: $0) }.filter { $0.name.contains("[tr ") }
-            let catalog = try indexer.store.files(in: path) + translations
-            let files = (try? LibraryScanner.scan(local)) ?? []
-            let match = SystemMatch(catalog: catalog, local: files)
+            var results: [(String, URL, [CatalogFile], SystemMatch)] = []
+            for await result in group { if let result { results.append(result) } }
+            return results
+        }
+        guard !results.isEmpty else { return }
+        var status = status
+        for (path, local, catalog, match) in results {
             matches[path] = (catalog, match)
             status.merge(match.status) { _, new in new }
             watch(path, local)
-            recount()
-        } catch {
-            progress = nil
         }
+        self.status = status
+        recount()
+    }
+
+    /// The catalog folder (and its fan translations) against the files in `local`. Reads the database and
+    /// the disk: never on the main thread.
+    nonisolated private static func match(_ path: String, local: URL, indexer: CatalogIndexer) async throws
+        -> ([CatalogFile], SystemMatch) {
+        // Exact sizes need the folder's listing and torrent.
+        try await indexer.refresh(path)
+        if try indexer.store.files(in: path).contains(where: { $0.size == nil }) {
+            try await indexer.loadTorrent(for: path)
+        }
+        // Fan translations live in the console's folder too: match the ones already listed.
+        let translations = try (Platform.platform(forFolder: path)?.translations ?? [])
+            .flatMap { try indexer.store.files(in: $0) }.filter { $0.name.contains("[tr ") }
+        let catalog = try indexer.store.files(in: path) + translations
+        let files = (try? LibraryScanner.scan(local)) ?? []
+        return (catalog, SystemMatch(catalog: catalog, local: files))
     }
 
     /// Hashes the local file and compares with Minerva's CRC32 + SHA-1.
@@ -187,10 +213,16 @@ final class LibraryModel {
         let fd = open(local.path, O_EVTONLY)
         guard fd >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
+        // A burst of changes (a download landing, a Finder copy) makes one rescan, 500 ms after the last one.
         source.setEventHandler { [weak self] in
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(500))
-                await self?.scan(path)
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.rescans[path]?.cancel()
+                self.rescans[path] = Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard !Task.isCancelled else { return }
+                    await self.scan(path)
+                }
             }
         }
         source.setCancelHandler { close(fd) }

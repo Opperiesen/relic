@@ -2619,6 +2619,16 @@
         }
       }
     },
+    "Scanning your games…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyse de tes jeux…"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "fr": {
