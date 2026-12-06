@@ -39,16 +39,18 @@ public enum DeviceError: Error, Equatable, CustomStringConvertible {
         switch self {
         case .unsupported(let reason): reason
         case .noSystem(let system): "This device’s profile has no folder for \(system)."
-        case .chdmanMissing: "Converting to CHD needs chdman: brew install rom-tools"
-        case .nothingToConvert: "No BIN/CUE or ISO inside the archive."
+        case .chdmanMissing: "Converting to CHD needs chdman, which this copy of Relic lacks. Reinstall Relic, or: brew install rom-tools"
+        case .nothingToConvert: "No CUE, GDI or ISO inside the archive."
         case .chdmanFailed(let output): "chdman failed: \(output)"
         }
     }
 }
 
 public enum DeviceCopier {
+    /// The copy inside Relic.app (scripts/embed-chdman.sh), else Homebrew's.
     public static var chdman: URL? {
-        ["/opt/homebrew/bin/chdman", "/usr/local/bin/chdman"].map { URL(filePath: $0) }
+        [Bundle.main.bundleURL.appending(path: "Contents/Helpers/chdman"),
+         URL(filePath: "/opt/homebrew/bin/chdman"), URL(filePath: "/usr/local/bin/chdman")]
             .first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
 
@@ -168,8 +170,8 @@ public enum DeviceCopier {
         defer { try? FileManager.default.removeItem(at: temp) }
         let files = try FileManager.default.contentsOfDirectory(at: temp, includingPropertiesForKeys: nil)
         let (command, input): (String, URL)
-        if let cue = files.first(where: { $0.pathExtension.lowercased() == "cue" }) {
-            (command, input) = ("createcd", cue)
+        if let sheet = files.first(where: { ["cue", "gdi"].contains($0.pathExtension.lowercased()) }) {
+            (command, input) = ("createcd", sheet)
         } else if let iso = files.first(where: { $0.pathExtension.lowercased() == "iso" }) {
             (command, input) = ("createdvd", iso)
         } else {

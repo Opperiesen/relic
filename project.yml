@@ -42,3 +42,8 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_IDENTITY: "-"
         ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      - name: Embed chdman
+        script: scripts/embed-chdman.sh
+        basedOnDependencyAnalysis: false

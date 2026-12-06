@@ -100,3 +100,48 @@ private let onion = DeviceProfile.builtIn.first { $0.id == "onion" }!
     #expect(try Data(contentsOf: destination) == Data("rom".utf8))
     #expect(!FileManager.default.fileExists(atPath: dir.appending(path: "._b.zip").path))
 }
+
+/// A zip holding a one-track CD image (CUE + 2352-byte-sector BIN), like Redump's.
+private func cdZip(_ name: String, in dir: URL, sheet: String = "cue") throws -> URL {
+    let work = dir.appending(path: "work-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+    try Data(repeating: 0x2A, count: 2352 * 300).write(to: work.appending(path: "\(name).bin"))
+    let text = sheet == "cue"
+        ? "FILE \"\(name).bin\" BINARY\n  TRACK 01 MODE1/2352\n    INDEX 01 00:00:00\n"
+        : "1\n1 0 4 2352 \"\(name).bin\" 0\n"
+    try text.write(to: work.appending(path: "\(name).\(sheet)"), atomically: true, encoding: .utf8)
+    let zip = dir.appending(path: "\(name).zip")
+    try FileManager.default.zipItem(at: work, to: zip, shouldKeepParent: false)
+    return zip
+}
+
+@Test(.enabled(if: DeviceCopier.chdman != nil))
+func multiDiscGamesBecomeCHDsWithAPlaylist() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let volume = dir.appending(path: "card")
+    let psx = "Redump/Sony - PlayStation"
+    var manifest = DeviceManifest()
+    for disc in [2, 1] {
+        let name = "Demo Quest (Europe) (Disc \(disc))"
+        try DeviceCopier.copy(catalogFile(psx, name + ".zip"), from: try cdZip(name, in: dir), to: volume,
+                              profile: onion, manifest: &manifest)
+    }
+    let folder = volume.appending(path: try #require(onion.systems[psx]).folder)
+    #expect(Set(try FileManager.default.contentsOfDirectory(atPath: folder.path)) ==
+            ["Demo Quest (Europe) (Disc 1).chd", "Demo Quest (Europe) (Disc 2).chd", "Demo Quest (Europe).m3u"])
+    #expect(try String(contentsOf: folder.appending(path: "Demo Quest (Europe).m3u"), encoding: .utf8) ==
+            "Demo Quest (Europe) (Disc 1).chd\nDemo Quest (Europe) (Disc 2).chd\n")
+}
+
+@Test(.enabled(if: DeviceCopier.chdman != nil))
+func gdiImagesConvertToo() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let dc = "Redump/Sega - Dreamcast"
+    let batocera = try #require(DeviceProfile.builtIn.first { $0.id == "batocera" })
+    var manifest = DeviceManifest()
+    let created = try DeviceCopier.copy(catalogFile(dc, "Demo Racer (Europe).zip"), from: try cdZip("Demo Racer (Europe)", in: dir, sheet: "gdi"),
+                                        to: dir.appending(path: "card"), profile: batocera, manifest: &manifest)
+    #expect(created.contains { $0.hasSuffix("Demo Racer (Europe).chd") })
+}

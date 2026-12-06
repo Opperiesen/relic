@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install build tools
         if: runner.environment == 'github-hosted'
-        run: brew install cmake ninja boost openssl@3 xcodegen
+        run: brew install cmake ninja boost openssl@3 xcodegen rom-tools
       - name: Cache libtorrent framework
         id: lt-cache
         uses: actions/cache@v4
