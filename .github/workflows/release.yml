@@ -24,7 +24,8 @@ jobs:
         if: steps.lt-cache.outputs.cache-hit != 'true'
         run: ./scripts/build-libtorrent.sh
       - name: chdman to embed in the app
-        run: brew list rom-tools >/dev/null 2>&1 || brew install rom-tools
+        # The runner's account can't write to Homebrew: only install when chdman is really missing.
+        run: command -v chdman || [ -x /opt/homebrew/bin/chdman ] || brew install rom-tools
       - name: Archive
         run: |
           if grep -q 'SPARKLE_PUBLIC_KEY: ""' project.yml; then echo "::error::Run scripts/setup-sparkle-keys.sh first"; exit 1; fi
