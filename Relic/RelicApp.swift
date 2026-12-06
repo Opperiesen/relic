@@ -22,6 +22,17 @@ struct RelicApp: App {
             }
         }
         .commands {
+            CommandGroup(after: .newItem) {
+                Button("Import Games…") {
+                    let panel = NSOpenPanel()
+                    panel.canChooseDirectories = true
+                    panel.canChooseFiles = false
+                    panel.message = String(localized: "Choose the folder that holds your games. Relic copies the ones it recognises.")
+                    guard panel.runModal() == .OK, let folder = panel.url, let model else { return }
+                    Task { await model.importGames(from: folder) }
+                }
+                .disabled(model == nil)
+            }
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.checkForUpdates(nil) }
                     .disabled(!updater.updater.canCheckForUpdates)

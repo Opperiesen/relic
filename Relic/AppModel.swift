@@ -1,4 +1,5 @@
 import Foundation
+import LibraryKit
 import MinervaKit
 import Observation
 
@@ -181,6 +182,31 @@ final class AppModel {
             guard self.platform == platform else { return }
             self.games = GameCatalog.games(from: files, platform: platform, preferences: self.preferences)
         }
+    }
+
+    /// Copies the games found anywhere under `folder` into the games folders, under Minerva's names
+    /// (a `.7z` or a bare ROM becomes the catalog's `.zip`). Games already there are left alone.
+    /// Returns how many were added.
+    @discardableResult
+    func importGames(from folder: URL) async -> Int {
+        var added = 0
+        await run(String(localized: "Looking for games in \(folder.lastPathComponent)…")) {
+            var catalog: [CatalogFile] = []
+            for platform in Platform.all where !platform.isArcade {
+                for path in platform.folders {
+                    try await self.indexer.refresh(path)
+                    catalog += try self.store.files(in: path)
+                }
+            }
+            let jobs = LocalImporter.matches(in: folder, catalog: catalog)
+                .map { ($0.source, self.library.localFolder(for: $0.file.folder).appending(path: $0.file.name)) }
+                .filter { !FileManager.default.fileExists(atPath: $0.1.path) }
+            added = await Task.detached {
+                jobs.reduce(0) { count, job in (try? Repack.normalize(job.0, to: job.1)) == nil ? count : count + 1 }
+            }.value
+            await self.library.scanAll()
+        }
+        return added
     }
 
     /// Opens a system folder showing only what the collection lacks.

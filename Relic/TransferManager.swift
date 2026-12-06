@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import IOKit.pwr_mgt
+import LibraryKit
 import MinervaKit
 import Network
 import Observation
@@ -14,8 +15,13 @@ struct Transfer: Codable, Identifiable, Equatable {
     let romId: Int
     let name: String
     let system: String
-    let torrentFile: String
+    /// Minerva's folder torrent; nil when Minerva didn't answer and the game comes from a mirror only.
+    let torrentFile: String?
     let fileIndex: Int
+    /// The same game on Internet Archive, used when the torrent finds nobody (or Minerva is down).
+    var mirror: ArchiveFile?
+    /// Downloading from the mirror rather than the torrent. Optional: older transfers.json lack it.
+    var viaHTTP: Bool?
     let destination: String
     var size: Int64
     var state: State
@@ -29,13 +35,21 @@ struct Transfer: Codable, Identifiable, Equatable {
 
 /// The download queue: at most `maxActive` files at a time, then seeding until the torrent's
 /// upload reaches `ratioGoal` × what it downloaded. Survives restarts (transfers.json + resume data).
+/// Minerva's torrent comes first; when it gets no byte and no peer for `stallLimit`, or Minerva itself
+/// is unreachable, the file comes over HTTP from its Internet Archive mirror instead.
 @MainActor @Observable
 final class TransferManager {
     static weak var current: TransferManager?
 
     private let session: TorrentSession
     private let indexer: CatalogIndexer
+    private let archive: ArchiveSource
     private let listFile: URL
+    static let stallLimit: TimeInterval = 30
+    /// Last time each torrent transfer received a byte (romId → bytes, date).
+    private var lastProgress: [Int: (done: Int64, at: Date)] = [:]
+    private var httpTasks: [Int: URLSessionDownloadTask] = [:]
+    private var httpLastBytes: [Int: Int64] = [:]
 
     /// Called when files finish downloading (the app copies them to plugged-in devices).
     var onFinish: (() -> Void)?
@@ -76,6 +90,7 @@ final class TransferManager {
 
     init(indexer: CatalogIndexer, support: URL) throws {
         self.indexer = indexer
+        archive = ArchiveSource(cacheDirectory: URL.cachesDirectory.appending(path: "Relic/archive"))
         listFile = support.appending(path: "transfers.json")
         let bound = UserDefaults.standard.string(forKey: "bindInterface")
         boundInterface = bound
@@ -104,16 +119,24 @@ final class TransferManager {
 
     // MARK: Actions
 
+    /// Queues a file: Minerva's torrent when Minerva answers, with the Internet Archive copy as a fallback;
+    /// the mirror alone when Minerva doesn't. Throws only when neither has the game.
     func download(_ file: CatalogFile) async throws {
         guard let romId = file.romId, !transfers.contains(where: { $0.romId == romId && $0.state != .failed }) else { return }
-        let rom = try await indexer.client.rom(id: romId)
-        let torrent = try await indexer.torrentFile(for: rom)
-        let folderPath = rom.fullPath.split(separator: "/").dropFirst().dropLast().joined(separator: "/")
-        let system = folderPath.split(separator: "/").last.map(String.init) ?? rom.console
-        let destination = folderFor(folderPath).appending(path: rom.fileName)
+        let mirror = await archive.mirror(for: file)
+        var torrent: (path: String, index: Int, size: Int64)?
+        do {
+            let rom = try await indexer.client.rom(id: romId)
+            torrent = (try await indexer.torrentFile(for: rom).path, rom.soId, rom.size)
+        } catch {
+            if mirror == nil { throw error }
+        }
+        let system = file.folder.split(separator: "/").last.map(String.init) ?? file.folder
+        let destination = folderFor(file.folder).appending(path: file.name)
         transfers.removeAll { $0.romId == romId }
-        transfers.append(Transfer(romId: romId, name: rom.fileName, system: system, torrentFile: torrent.path,
-                                  fileIndex: rom.soId, destination: destination.path, size: rom.size, state: .queued))
+        transfers.append(Transfer(romId: romId, name: file.name, system: system, torrentFile: torrent?.path,
+                                  fileIndex: torrent?.index ?? 0, mirror: mirror, viaHTTP: torrent == nil,
+                                  destination: destination.path, size: torrent?.size ?? mirror?.size ?? 0, state: .queued))
         requestNotificationPermission()
         pump()
     }
@@ -121,6 +144,8 @@ final class TransferManager {
     func pause(_ transfer: Transfer) {
         guard let i = index(of: transfer), transfers[i].state == .downloading || transfers[i].state == .queued else { return }
         if let id = transfers[i].torrentId { session.unwant(file: transfers[i].fileIndex, in: id) }
+        // ponytail: an HTTP download restarts from zero after a pause; resume data if big files need it.
+        cancelHTTP(transfers[i].romId)
         transfers[i].state = .paused
         pump()
     }
@@ -136,6 +161,7 @@ final class TransferManager {
     func remove(_ transfer: Transfer) {
         guard let i = index(of: transfer) else { return }
         let t = transfers.remove(at: i)
+        cancelHTTP(t.romId)
         guard let id = t.torrentId else { return }
         session.unwant(file: t.fileIndex, in: id)
         if t.state != .seeding && t.state != .done { try? FileManager.default.removeItem(atPath: t.partPath) }
@@ -166,12 +192,14 @@ final class TransferManager {
     }
 
     private func start(at i: Int) {
+        if transfers[i].viaHTTP == true || transfers[i].torrentFile == nil { return startHTTP(at: i) }
         do {
             try FileManager.default.createDirectory(at: URL(filePath: transfers[i].destination).deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
-            transfers[i].torrentId = try session.want(file: transfers[i].fileIndex, of: URL(filePath: transfers[i].torrentFile),
+            transfers[i].torrentId = try session.want(file: transfers[i].fileIndex, of: URL(filePath: transfers[i].torrentFile!),
                                                       to: URL(filePath: transfers[i].partPath))
             transfers[i].state = .downloading
+            lastProgress[transfers[i].romId] = (transfers[i].done, .now)
         } catch {
             transfers[i].state = .failed
             transfers[i].message = String(describing: error)
@@ -182,9 +210,25 @@ final class TransferManager {
         var down = 0, up = 0, uploaded: Int64 = 0, downloaded: Int64 = 0
         var finished: [String] = []
 
+        var stalled: [Int] = []
         for i in transfers.indices where transfers[i].state == .downloading {
+            if transfers[i].viaHTTP == true {
+                guard let task = httpTasks[transfers[i].romId] else { continue }
+                let received = task.countOfBytesReceived
+                down += Int(received - (httpLastBytes[transfers[i].romId] ?? 0))
+                httpLastBytes[transfers[i].romId] = received
+                if transfers[i].done != received { transfers[i].done = received }
+                continue
+            }
             guard let id = transfers[i].torrentId, let p = session.progress(of: transfers[i].fileIndex, in: id) else { continue }
-            if transfers[i].done != p.done { transfers[i].done = p.done }
+            if transfers[i].done != p.done {
+                transfers[i].done = p.done
+                lastProgress[transfers[i].romId] = (p.done, .now)
+            } else if transfers[i].mirror != nil, !p.isComplete,
+                      let since = lastProgress[transfers[i].romId]?.at, Date.now.timeIntervalSince(since) > Self.stallLimit,
+                      let s = session.status(of: id), s.peers == 0 || s.hasError {
+                stalled.append(i)
+            }
             if p.isComplete {
                 session.move(file: transfers[i].fileIndex, in: id, to: URL(filePath: transfers[i].destination))
                 transfers[i].state = .seeding
@@ -209,16 +253,113 @@ final class TransferManager {
             }
         }
 
+        for i in stalled { switchToMirror(at: i) }
         downloadRate = down
         uploadRate = up
         globalRatio = downloaded > 0 ? Double(uploaded) / Double(downloaded) : 0
-        if !finished.isEmpty {
-            pump()
-            onFinish?()
-            if UserDefaults.standard.object(forKey: "notifyOnComplete") as? Bool ?? true { notify(finished) }
-        }
+        if !finished.isEmpty { didFinish(finished) }
         ticks += 1
         if ticks % 60 == 0 { session.saveResumeData() }
+    }
+
+    private func didFinish(_ names: [String]) {
+        pump()
+        onFinish?()
+        if UserDefaults.standard.object(forKey: "notifyOnComplete") as? Bool ?? true { notify(names) }
+    }
+
+    // MARK: Internet Archive mirror
+
+    /// The torrent found nobody: drop it and fetch the same game over HTTP.
+    private func switchToMirror(at i: Int) {
+        if let id = transfers[i].torrentId { session.unwant(file: transfers[i].fileIndex, in: id) }
+        try? FileManager.default.removeItem(atPath: transfers[i].partPath)
+        lastProgress[transfers[i].romId] = nil
+        startHTTP(at: i)
+    }
+
+    private func startHTTP(at i: Int) {
+        guard let mirror = transfers[i].mirror else {
+            transfers[i].state = .failed
+            transfers[i].message = String(localized: "No source has this game right now.")
+            return
+        }
+        let romId = transfers[i].romId
+        let destination = URL(filePath: transfers[i].destination)
+        // Hidden name, real extension: the library scan skips it, Repack knows what it is.
+        let landing = destination.deletingLastPathComponent()
+            .appending(path: ".\(romId)-" + (mirror.name.split(separator: "/").last.map(String.init) ?? mirror.name))
+        var request = URLRequest(url: mirror.url)
+        request.setValue("Relic/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0")",
+                         forHTTPHeaderField: "User-Agent")
+        let task = URLSession.shared.downloadTask(with: request) { [weak self] temp, response, error in
+            // The temporary file vanishes when this handler returns: move it first.
+            let result: Result<URL, any Error>
+            if let temp, (response as? HTTPURLResponse)?.statusCode == 200 {
+                do {
+                    try FileManager.default.createDirectory(at: landing.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try? FileManager.default.removeItem(at: landing)
+                    try FileManager.default.moveItem(at: temp, to: landing)
+                    result = .success(landing)
+                } catch { result = .failure(error) }
+            } else {
+                result = .failure(error ?? URLError(.badServerResponse))
+            }
+            Task { @MainActor in self?.finishHTTP(romId: romId, result) }
+        }
+        httpTasks[romId] = task
+        httpLastBytes[romId] = 0
+        transfers[i].viaHTTP = true
+        transfers[i].torrentId = nil
+        transfers[i].size = mirror.size
+        transfers[i].done = 0
+        transfers[i].state = .downloading
+        task.resume()
+    }
+
+    private func cancelHTTP(_ romId: Int) {
+        httpTasks.removeValue(forKey: romId)?.cancel()
+        httpLastBytes[romId] = nil
+    }
+
+    /// Checks the file against Internet Archive's MD5, then renames or repacks it into the catalog's name.
+    private func finishHTTP(romId: Int, _ result: Result<URL, any Error>) {
+        httpTasks[romId] = nil
+        guard let i = transfers.firstIndex(where: { $0.romId == romId }), transfers[i].state == .downloading,
+              let mirror = transfers[i].mirror else {
+            if case .success(let file) = result { try? FileManager.default.removeItem(at: file) }
+            return
+        }
+        guard case .success(let file) = result else {
+            if case .failure(let error) = result, (error as? URLError)?.code != .cancelled { fail(at: i, error) }
+            return
+        }
+        let destination = URL(filePath: transfers[i].destination)
+        Task.detached {
+            var problem: (any Error)?
+            do {
+                guard try FileHasher.md5(of: file) == mirror.md5.lowercased() else { throw URLError(.cannotDecodeContentData) }
+                try Repack.normalize(file, to: destination, move: true)
+            } catch {
+                try? FileManager.default.removeItem(at: file)
+                problem = error
+            }
+            await MainActor.run { [weak self] in self?.completeHTTP(romId: romId, problem) }
+        }
+    }
+
+    private func completeHTTP(romId: Int, _ problem: (any Error)?) {
+        guard let i = transfers.firstIndex(where: { $0.romId == romId }) else { return }
+        if let problem { return fail(at: i, problem) }
+        transfers[i].done = transfers[i].size
+        transfers[i].state = .done
+        didFinish([transfers[i].name])
+    }
+
+    private func fail(at i: Int, _ error: any Error) {
+        transfers[i].state = .failed
+        transfers[i].message = error is URLError ? error.localizedDescription : String(describing: error)
+        pump()
     }
 
     // MARK: System
