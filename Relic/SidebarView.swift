@@ -45,6 +45,6 @@ struct SidebarView: View {
     /// The plugged-in console's name, "None" when Relic knows no console.
     private var consoleBadge: String {
         guard let device = model.devices.myDevice else { return String(localized: "None") }
-        return model.devices.mounted[device.id] == nil ? "" : device.name
+        return model.devices.isConnected(device) ? device.name : ""
     }
 }

@@ -139,7 +139,7 @@ private struct BestResult: View {
                 Text(([platform.name] + [model.info(for: ref)?.year, model.info(for: ref)?.genre].compactMap(\.self))
                     .joined(separator: " · ")).foregroundStyle(.secondary)
                 HStack {
-                    MainButton(game: game, release: game.best)
+                    MainButton(game: game, release: game.best, platform: platform)
                     NavigationLink("See the game", value: ref).controlSize(.extraLarge)
                 }
             }

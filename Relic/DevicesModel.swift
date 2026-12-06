@@ -2,6 +2,7 @@ import AppKit
 import DeviceKit
 import Foundation
 import MinervaKit
+import NetFS
 import Observation
 import UserNotifications
 
@@ -16,6 +17,12 @@ final class DevicesModel {
         /// Catalog file paths the user wants on this device.
         var games: [String] = []
         var autoCopy = true
+        /// A console reached over the network with SFTP (Steam Deck, Linux, Android).
+        var sftp: SFTPTarget?
+        /// A Windows shared folder, "smb://host/share", mounted when there's something to copy.
+        var smb: String?
+
+        var isNetwork: Bool { sftp != nil || smb != nil }
     }
 
     /// A console chosen in the assistant before its SD card was ever plugged in.
@@ -39,6 +46,10 @@ final class DevicesModel {
     private(set) var errors: [String: String] = [:]
     /// Why copying to that console stopped because its card is full.
     private(set) var cardFull: [String: String] = [:]
+    /// Network consoles that answered last time Relic looked.
+    private(set) var online: Set<String> = []
+    private var remoteFree: [String: Int64] = [:]
+    private let knownHosts = URL.applicationSupportDirectory.appending(path: "Relic/known_hosts")
     /// Copies of each console's saves on the Mac, newest first.
     private(set) var saves: [String: [SaveBackup.Snapshot]] = [:]
     private let savesRoot = URL.applicationSupportDirectory.appending(path: "Relic/Saves")
@@ -49,7 +60,22 @@ final class DevicesModel {
         self.store = store
     }
 
+    /// Plugged in (card or mounted share) or answering on the network.
+    func isConnected(_ device: Device) -> Bool { mounted[device.id] != nil || online.contains(device.id) }
+
+    func sftpClient(for device: Device) -> SFTPClient? {
+        guard let target = device.sftp else { return nil }
+        return SFTPClient(target: target, password: Keychain.password(for: device.id), knownHosts: knownHosts)
+    }
+
     func start() {
+        // Network consoles: look for them now and every minute; copy what waits when one comes back.
+        Task { [weak self] in
+            while let self {
+                await self.checkNetwork()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
         let keys: [URLResourceKey] = [.volumeUUIDStringKey]
         for url in FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? [] {
             handleMount(url, announce: false)
@@ -114,6 +140,9 @@ final class DevicesModel {
     }
 
     func freeSpace(of device: Device) -> String? {
+        if device.sftp != nil {
+            return remoteFree[device.id].map { String(localized: "\($0.formatted(.byteCount(style: .file))) free") }
+        }
         guard let url = mounted[device.id],
               let free = try? url.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity
         else { return nil }
@@ -141,6 +170,16 @@ final class DevicesModel {
     func remove(_ file: CatalogFile, from device: Device) {
         guard let i = devices.firstIndex(of: device) else { return }
         devices[i].games.removeAll { $0 == file.path }
+        if let sftp = sftpClient(for: device), online.contains(device.id), var manifest = manifests[device.id] {
+            let paths = (manifest.entries[file.path] ?? []).filter { !$0.hasSuffix(".m3u") }
+            manifest.entries[file.path] = nil
+            manifests[device.id] = manifest
+            Task.detached {
+                try? sftp.remove(paths)
+                if let data = try? JSONEncoder().encode(manifest) { try? sftp.write(data, to: ".relic/manifest.json") }
+            }
+            return
+        }
         guard let volume = mounted[device.id], var manifest = manifests[device.id] else { return }
         DeviceCopier.remove(file.path, from: volume, manifest: &manifest)
         try? manifest.save(to: volume)
@@ -153,6 +192,7 @@ final class DevicesModel {
     }
 
     func copyPending(_ device: Device) async {
+        if device.sftp != nil { return await copyPendingOverNetwork(device) }
         guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
         let pending = files(of: device).filter { status(of: $0, on: device) == .toCopy }
         var manifest = manifests[device.id] ?? DeviceManifest()
@@ -202,8 +242,19 @@ final class DevicesModel {
 
     /// Copies the console's saves to the Mac if they changed (five copies kept).
     func backUpSaves(_ device: Device) async {
-        guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
         let root = saveFolder(of: device)
+        if let sftp = sftpClient(for: device), let profile = profile(of: device), let folders = profile.saves {
+            // Brought to the Mac first, then copied like a card's.
+            await Task.detached {
+                let temp = FileManager.default.temporaryDirectory.appending(path: "relic-saves-\(UUID().uuidString)")
+                defer { try? FileManager.default.removeItem(at: temp) }
+                try? sftp.download(folders, into: temp)
+                _ = try? SaveBackup.snapshot(volume: temp, profile: profile, into: root)
+            }.value
+            saves[device.id] = SaveBackup.snapshots(in: root)
+            return
+        }
+        guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
         await Task.detached { _ = try? SaveBackup.snapshot(volume: volume, profile: profile, into: root) }.value
         saves[device.id] = SaveBackup.snapshots(in: root)
     }
@@ -219,6 +270,122 @@ final class DevicesModel {
         }
     }
 
+    // MARK: Network
+
+    /// Asks each network console whether it's there. One that just came back gets its manifest read,
+    /// its saves copied and its waiting games sent. A share is mounted only when games wait for it.
+    func checkNetwork() async {
+        for device in devices where device.isNetwork {
+            if let sftp = sftpClient(for: device) {
+                let answered = await Task.detached { sftp.check() }.value
+                let wasOnline = online.contains(device.id)
+                if !answered { online.remove(device.id); continue }
+                online.insert(device.id)
+                guard !wasOnline else { continue }
+                let manifest = await Task.detached { () -> DeviceManifest in
+                    sftp.read(".relic/manifest.json").flatMap { try? JSONDecoder().decode(DeviceManifest.self, from: $0) } ?? DeviceManifest()
+                }.value
+                manifests[device.id] = manifest
+                remoteFree[device.id] = await Task.detached { sftp.freeSpace() }.value
+                await backUpSaves(device)
+                if device.autoCopy { await copyPending(device) }
+            } else if let smb = device.smb, mounted[device.id] == nil, device.autoCopy,
+                      files(of: device).contains(where: { status(of: $0, on: device) == .toCopy }) {
+                _ = await Self.mount(smb, password: Keychain.password(for: device.id))
+            }
+        }
+    }
+
+    /// Network copy: each game is laid out in a folder on the Mac exactly as on the console, then sent.
+    private func copyPendingOverNetwork(_ device: Device) async {
+        guard let sftp = sftpClient(for: device), let profile = profile(of: device), online.contains(device.id) else { return }
+        let pending = files(of: device).filter { status(of: $0, on: device) == .toCopy }
+        var manifest = manifests[device.id] ?? DeviceManifest()
+        var free = remoteFree[device.id]
+        cardFull[device.id] = nil
+        copying: for (n, file) in pending.enumerated() {
+            guard case .owned(let source) = library.status[file.path] else { continue }
+            progress = String(localized: "Copying to \(device.name) · \(n + 1)/\(pending.count) · \(file.name)")
+            let needed = DeviceCopier.spaceNeeded(for: source, transform: DeviceCopier.system(for: file, in: profile)?.transform ?? .copy)
+            if let room = free, needed > room {
+                let missing = (needed - room).formatted(.byteCount(style: .file))
+                cardFull[device.id] = String(localized: "The card is full: \(missing) missing to copy \(GameCatalog.displayTitle(file.tags.title)). Remove games from the card, or use a bigger one: Relic copies everything again.")
+                break
+            }
+            let result = await Task.detached { [manifest] () -> Result<DeviceManifest, Error> in
+                let staging = FileManager.default.temporaryDirectory.appending(path: "relic-stage-\(UUID().uuidString)")
+                defer { try? FileManager.default.removeItem(at: staging) }
+                var m = manifest
+                do {
+                    try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+                    try DeviceCopier.copy(file, from: source, to: staging, profile: profile, manifest: &m)
+                    try sftp.upload(staging)
+                    try sftp.write(try JSONEncoder().encode(m), to: ".relic/manifest.json")
+                    return .success(m)
+                } catch { return .failure(error) }
+            }.value
+            switch result {
+            case .success(let m):
+                manifest = m
+                manifests[device.id] = m
+                errors[file.path] = nil
+                free = free.map { $0 - needed }
+            case .failure(let error):
+                errors[file.path] = error is SFTPError || error is DeviceError ? String(describing: error) : error.localizedDescription
+                if case SFTPError.unreachable = error { online.remove(device.id); break copying }
+            }
+        }
+        remoteFree[device.id] = free
+        progress = nil
+    }
+
+    /// Finds the console's games folder over SFTP and remembers the console (password in the keychain).
+    func addNetwork(host: String, user: String, password: String, port: Int = 22) async throws -> Device {
+        let probe = SFTPClient(target: SFTPTarget(host: host, user: user, port: port), password: password, knownHosts: knownHosts)
+        let found = try await Task.detached { () -> (DeviceProfile, String)? in
+            let home = try probe.home()
+            return try DeviceProfile.detect(over: probe, roots: DeviceProfile.candidateRoots(home: home)).map { ($0.profile, $0.root) }
+        }.value
+        guard let (profile, root) = found else { throw NetworkConsoleError.noGamesFolder }
+        let target = SFTPTarget(host: host, user: user, port: port, root: root)
+        let device = Device(id: target.id, name: host.replacingOccurrences(of: ".local", with: ""), profileId: profile.id, sftp: target)
+        Keychain.set(password, for: device.id)
+        devices.removeAll { $0.id == device.id }
+        devices.append(device)
+        UserDefaults.standard.set(device.id, forKey: "myDevice")
+        await checkNetwork()
+        return device
+    }
+
+    /// Mounts a Windows shared folder; the mounted volume then shows up like a card and is recognised.
+    func addShare(host: String, share: String, user: String, password: String) async throws -> Device {
+        let url = "smb://\(host)/\(share)"
+        guard let volume = await Self.mount(url, user: user, password: password) else { throw NetworkConsoleError.mountFailed }
+        guard let profile = DeviceProfile.detect(volume: volume) else { throw NetworkConsoleError.noGamesFolder }
+        let id = "smb://\(host.lowercased())/\(share.lowercased())"
+        let device = Device(id: id, name: host, profileId: profile.id, smb: url)
+        Keychain.set(password, for: id)
+        devices.removeAll { $0.id == id }
+        devices.append(device)
+        mounted[id] = volume
+        manifests[id] = DeviceManifest.load(from: volume)
+        UserDefaults.standard.set(id, forKey: "myDevice")
+        return device
+    }
+
+    /// Mounts an SMB URL without any system dialog; returns the mount point.
+    static func mount(_ url: String, user: String? = nil, password: String?) async -> URL? {
+        await Task.detached { () -> URL? in
+            guard let shareURL = URL(string: url) else { return nil }
+            let open = NSMutableDictionary()
+            open[kNAUIOptionKey] = kNAUIOptionNoUI
+            var points: Unmanaged<CFArray>?
+            let status = NetFSMountURLSync(shareURL as CFURL, nil, user as CFString?, password as CFString?, open, nil, &points)
+            guard status == 0, let first = (points?.takeRetainedValue() as? [String])?.first else { return nil }
+            return URL(filePath: first)
+        }.value
+    }
+
     func eject(_ device: Device) {
         guard let url = mounted[device.id] else { return }
         try? NSWorkspace.shared.unmountAndEjectDevice(at: url)
@@ -231,11 +398,22 @@ final class DevicesModel {
 
     func forget(_ device: Device) {
         devices.removeAll { $0.id == device.id }
+        if device.isNetwork { Keychain.remove(device.id) }
+        online.remove(device.id)
     }
 
     // MARK: Mounts
 
     private func handleMount(_ url: URL, announce: Bool) {
+        // A Windows share Relic knows: its id is its smb:// address, not a volume UUID.
+        if let remount = try? url.resourceValues(forKeys: [.volumeURLForRemountingKey]).volumeURLForRemounting,
+           let host = remount.host(), let device = devices.first(where: { $0.smb != nil
+               && $0.id == "smb://\(host.lowercased())/\(remount.lastPathComponent.lowercased())" }) {
+            mounted[device.id] = url
+            manifests[device.id] = DeviceManifest.load(from: url)
+            if device.autoCopy { Task { await copyPending(device) } }
+            return
+        }
         guard let uuid = try? url.resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString else { return }
         if !devices.contains(where: { $0.id == uuid }) {
             guard let profile = DeviceProfile.detect(volume: url) else { return }
@@ -264,5 +442,16 @@ final class DevicesModel {
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: uuid, content: content, trigger: nil))
         }
         if device.autoCopy, pending > 0 { Task { await copyPending(device) } }
+    }
+}
+
+enum NetworkConsoleError: LocalizedError {
+    case noGamesFolder, mountFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .noGamesFolder: String(localized: "Relic found no games folder there (EmuDeck, RetroDECK, ES-DE, Batocera…).")
+        case .mountFailed: String(localized: "Couldn’t open that shared folder: check its name, the user and the password.")
+        }
     }
 }

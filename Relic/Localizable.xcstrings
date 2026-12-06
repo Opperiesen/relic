@@ -213,6 +213,16 @@
         }
       }
     },
+    "%lld games wait. Turn it on, on the same Wi-Fi as this Mac: Relic copies them by itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jeux attendent. Allume-la sur le même Wi-Fi que ce Mac : Relic les copiera tout seul."
+          }
+        }
+      }
+    },
     "%lld missing": {
       "localizations": {
         "fr": {
@@ -263,12 +273,32 @@
         }
       }
     },
+    "1. Choose a password: type `passwd`": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Choisis un mot de passe : tape `passwd`"
+          }
+        }
+      }
+    },
     "2 per second": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "2 par seconde"
+          }
+        }
+      }
+    },
+    "2. Open access: type `sudo systemctl enable --now sshd`": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Ouvre l’accès : tape `sudo systemctl enable --now sshd`"
           }
         }
       }
@@ -309,6 +339,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un dossier…"
+          }
+        }
+      }
+    },
+    "Add a Network Console": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une console réseau"
+          }
+        }
+      }
+    },
+    "Add a console over the network": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une console par le réseau"
           }
         }
       }
@@ -413,6 +463,16 @@
         }
       }
     },
+    "Android: install an SFTP server app and use its address, user and password.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android : installe une app serveur SFTP et utilise son adresse, son utilisateur et son mot de passe."
+          }
+        }
+      }
+    },
     "Another console": {
       "localizations": {
         "fr": {
@@ -509,6 +569,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CRC32 + SHA-1"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
@@ -705,6 +775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copie sur ta %@…"
+          }
+        }
+      }
+    },
+    "Couldn’t open that shared folder: check its name, the user and the password.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir ce dossier partagé : vérifie son nom, l’utilisateur et le mot de passe."
           }
         }
       }
@@ -1419,6 +1499,16 @@
         }
       }
     },
+    "Looking…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche…"
+          }
+        }
+      }
+    },
     "Minerva": {
       "localizations": {
         "fr": {
@@ -1575,6 +1665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom"
+          }
+        }
+      }
+    },
+    "Name or IP address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom ou adresse IP"
           }
         }
       }
@@ -1799,6 +1899,26 @@
         }
       }
     },
+    "OFFLINE": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HORS LIGNE"
+          }
+        }
+      }
+    },
+    "ONLINE": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN LIGNE"
+          }
+        }
+      }
+    },
     "On device": {
       "localizations": {
         "fr": {
@@ -1815,6 +1935,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur ma %@"
+          }
+        }
+      }
+    },
+    "On the PC, share the folder that holds Emulation (EmuDeck) or ROMs (ES-DE).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le PC, partage le dossier qui contient Emulation (EmuDeck) ou ROMs (ES-DE)."
+          }
+        }
+      }
+    },
+    "On the Steam Deck, once (Desktop Mode, Konsole app):": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le Steam Deck, une seule fois (mode Bureau, app Konsole) :"
           }
         }
       }
@@ -1889,6 +2029,16 @@
         }
       }
     },
+    "On your network": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ton réseau"
+          }
+        }
+      }
+    },
     "Only use the BIOS of systems you own.": {
       "localizations": {
         "fr": {
@@ -1955,6 +2105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Possédé"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
           }
         }
       }
@@ -2189,6 +2349,16 @@
         }
       }
     },
+    "Ready: turn on your %@ on the same Wi-Fi to copy it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt : allume ta %@ sur le même Wi-Fi pour le copier."
+          }
+        }
+      }
+    },
     "Recently added": {
       "localizations": {
         "fr": {
@@ -2245,6 +2415,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relic ne peut pas ouvrir son index"
+          }
+        }
+      }
+    },
+    "Relic found no games folder there (EmuDeck, RetroDECK, ES-DE, Batocera…).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relic n’a trouvé aucun dossier de jeux là-bas (EmuDeck, RetroDECK, ES-DE, Batocera…)."
           }
         }
       }
@@ -2375,6 +2555,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre"
+          }
+        }
+      }
+    },
+    "RetroArch needs a core for %@: install %@ from its Online Updater (Load Core › Download a Core).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RetroArch a besoin d’un cœur pour %@ : installe %@ depuis sa mise à jour en ligne (Charger un cœur › Télécharger un cœur)."
           }
         }
       }
@@ -2599,6 +2789,16 @@
         }
       }
     },
+    "Shared folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier partagé"
+          }
+        }
+      }
+    },
     "Sharing": {
       "localizations": {
         "fr": {
@@ -2685,6 +2885,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Statut"
+          }
+        }
+      }
+    },
+    "Steam Deck, Linux or Android": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steam Deck, Linux ou Android"
+          }
+        }
+      }
+    },
+    "Steam Deck, PC or Android? Add it over the network": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steam Deck, PC ou Android ? Ajoute-le par le réseau"
           }
         }
       }
@@ -2819,6 +3039,26 @@
         }
       }
     },
+    "Try now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer maintenant"
+          }
+        }
+      }
+    },
+    "Turn it on, on the same Wi-Fi as this Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allume-la sur le même Wi-Fi que ce Mac."
+          }
+        }
+      }
+    },
     "USA": {
       "localizations": {
         "fr": {
@@ -2895,6 +3135,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser cette console par défaut"
+          }
+        }
+      }
+    },
+    "User": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisateur"
           }
         }
       }
@@ -3061,6 +3311,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tant que Relic est ouvert, tu partages tes jeux avec les autres, comme ils l’ont fait pour toi."
+          }
+        }
+      }
+    },
+    "Windows PC (shared folder)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC Windows (dossier partagé)"
           }
         }
       }
