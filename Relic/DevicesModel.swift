@@ -155,7 +155,7 @@ final class DevicesModel {
     /// From the board for the console's games; for any other game, only whether the console could take it.
     func status(of file: CatalogFile, on device: Device) -> ItemStatus {
         if let state = boards[device.id]?.state(of: file.path) { return state }
-        if let blocker = blocker(for: file, on: device) { return .blocked(blocker.description) }
+        if let blocker = blocker(for: file, on: device) { return .blocked(blocker) }
         if case .owned = library.status[file.path] { return .toCopy }
         return .toDownload
     }

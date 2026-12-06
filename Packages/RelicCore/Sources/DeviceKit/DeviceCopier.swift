@@ -28,7 +28,7 @@ public struct DeviceManifest: Codable, Sendable, Equatable {
     }
 }
 
-public enum DeviceError: Error, Equatable, CustomStringConvertible {
+public enum DeviceError: Error, Equatable, Sendable, CustomStringConvertible {
     case unsupported(String)
     case noSystem(String)
     case chdmanMissing

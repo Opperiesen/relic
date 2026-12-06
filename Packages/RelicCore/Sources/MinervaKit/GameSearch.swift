@@ -5,8 +5,8 @@ import Foundation
 /// Interface: hand it each console's games when they're ready (`update`), ask it with what the user typed
 /// (`search`). Matching: every typed word starts a word of the game's titles (any edition, or the
 /// French/English alias), accents and case ignored; when that finds fewer than `typoThreshold` games,
-/// one typo per word of 4+ letters is tolerated too. Ranking: exact matches before typo ones; then a title
-/// that starts with the query, a must-play, a console the user plays, a shorter title, alphabetical order.
+/// one typo per word of 4+ letters is tolerated too. Ranking: exact matches before typo ones; then a console
+/// the user plays, a title that starts with the query, a must-play, a shorter title, alphabetical order.
 ///
 /// Implementation: per console, the sorted list of distinct title words and, for each word, the games
 /// that have it; a prefix is a binary search, a typo a scan of distinct words (thousands), never of games.
@@ -105,8 +105,9 @@ public actor GameSearch {
         // Each hit's rank is computed once; the sort then only compares integers and plain strings.
         struct Ranked { let rank: Int; let key: String; let hit: Hit }
         func ranked(_ id: String, _ entry: Entry, typo: Bool) -> Ranked {
-            let rank = (typo ? 16 : 0) + (entry.key.hasPrefix(query) ? 0 : 8) + (entry.essential ? 0 : 4)
-                + (preferred.contains(id) ? 0 : 2)
+            // A console the user can play comes first: an edition they can't run is no top result.
+            let rank = (typo ? 16 : 0) + (preferred.contains(id) ? 0 : 8) + (entry.key.hasPrefix(query) ? 0 : 4)
+                + (entry.essential ? 0 : 2)
             return Ranked(rank: rank * 1_000 + min(entry.key.count, 999), key: entry.key, hit: Hit(platform: id, game: entry.id))
         }
         var results: [Ranked] = []

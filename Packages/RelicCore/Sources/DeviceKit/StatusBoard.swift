@@ -6,8 +6,8 @@ public enum GameState: Equatable, Sendable {
     case onDevice
     case toCopy
     case toDownload
-    /// The console can't take it; the reason is shown as is.
-    case blocked(String)
+    /// The console can't take it, and why (the app words it in the user's language).
+    case blocked(DeviceError)
 }
 
 /// The state of every game the user put on one console, computed once from what's known (the card's
@@ -33,7 +33,7 @@ public struct StatusBoard: Sendable {
                 let blocker = blockers[file.folder] ?? DeviceCopier.blocker(for: file, profile: profile)
                 blockers[file.folder] = blocker
                 if let blocker {
-                    states[file.path] = .blocked(blocker.description)
+                    states[file.path] = .blocked(blocker)
                     continue
                 }
             }

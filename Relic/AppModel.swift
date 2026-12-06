@@ -282,10 +282,10 @@ final class AppModel {
         case .onDevice: return .onConsole
         case .toCopy: return .toCopy
         case .toDownload: return .downloading
-        case .blocked(let reason): return .blocked(reason)
+        case .blocked(let error): return .blocked(error.message)
         case nil:
             if let blocker = release.files.lazy.compactMap({ self.devices.blocker(for: $0, on: device) }).first {
-                return .blocked(blocker.description)
+                return .blocked(blocker.message)
             }
             return .notAdded
         }

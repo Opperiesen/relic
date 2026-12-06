@@ -87,3 +87,11 @@ private func search(_ text: String, _ index: GameSearch, in platform: String? = 
         #expect(elapsed < .milliseconds(200), "\(query): \(elapsed)")
     }
 }
+
+@Test func gamesForTheUsersConsolesComeFirst() async {
+    let index = GameSearch()
+    await index.update(gba, games: games(["Mario's Picross (Europe).zip"], on: gba))
+    await index.update(snes, games: games(["Mario Paint (Europe).zip"], on: snes))
+    // Mario Paint is shorter, but only the GBA is one of the user's consoles.
+    #expect(await search("mario", index, preferred: ["gba"]) == ["mario s picross", "mario paint"])
+}

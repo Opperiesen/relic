@@ -224,7 +224,7 @@ private struct ConsoleGames: View {
                     case .onDevice: Text("On the card").font(.caption).foregroundStyle(.secondary)
                     case .toCopy: Text("To copy").font(.caption).foregroundStyle(.orange)
                     case .toDownload: Text("Downloading…").font(.caption).foregroundStyle(.tint)
-                    case .blocked(let reason): Text(reason).font(.caption).foregroundStyle(.orange).lineLimit(2)
+                    case .blocked(let error): Text(error.message).font(.caption).foregroundStyle(.orange).lineLimit(2)
                     }
                     Menu("More", systemImage: "ellipsis") {
                         Button("Remove from \(device.name)", role: .destructive) { devices.remove(file, from: device) }
