@@ -252,7 +252,30 @@ La direction v0.2 (assistant, page console unique, maquettes « wow » sombres, 
 - **Supprimés** : mode avancé, icône de barre des menus, fenêtre Transferts, onboarding, écran Collection.
 
 ### Maquette
-Nouveau canvas (l'ancien reste archivé tel quel) : accueil, résultats de recherche, grille d'une console, fiche de jeu, Ma console (SD branchée, réseau, sauvegardes), ajout d'une console réseau, téléchargements, réglages. Chaque écran en clair et en sombre. Les jalons d'implémentation (J13+) seront découpés après validation de la maquette.
+Nouveau canvas (l'ancien reste archivé tel quel) : accueil, résultats de recherche, grille d'une console, fiche de jeu, Ma console (SD branchée, réseau, sauvegardes), ajout d'une console réseau, téléchargements, réglages. Chaque écran en clair et en sombre, plus 4 états : sans console, jeu indisponible, carte pleine, console réseau hors ligne (la conversion multi-disques est dans Téléchargements).
+
+Précisions (grill de la maquette, 6 déc. 2026) :
+- **Barre latérale** : Rechercher, Mes consoles (console branchée en sous-titre), Téléchargements en haut ; puis seulement les consoles que tes appareils savent lancer, et « Toutes les consoles » ; Réglages en bas. Sans appareil : 8 consoles populaires (GBA, GB, GBC, SNES, N64, Mega Drive, PlayStation, Arcade).
+- **Sans console enregistrée** : le bouton devient « Jouer sur mon Mac » (OpenEmu, sinon RetroArch). Pas de « Télécharger » seul.
+- **« J'ai déjà »** : sur ce Mac ou sur une de tes consoles.
+- **Console réseau éteinte** : jeux « À copier », copiés seuls quand elle réapparaît (Relic ouvert).
+- **Fiches** : ScreenScraper (empreintes No-Intro/Redump, fiches FR), cache local agressif.
+- **Incontournables** : liste faite main, ~30 jeux par console, livrée dans l'app (JSON).
+- **Traductions de fans** : patchs IPS/BPS appliqués par Relic sur la ROM d'origine, index tiré de l'archive romhacking.net sur Internet Archive. Couverture à vérifier en début de J14 ; repli : traductions déjà patchées présentes dans les sources.
+- **Tests** : images disque de cartes SD par système, Steam Deck simulé par un serveur SFTP local. Profils « Pas encore testé » tant qu'aucune vraie console ne les valide.
+
+### Jalons
+
+| Jalon | Contenu | Durée |
+|---|---|---|
+| J13 — Sources | Abstraction `Source`, Internet Archive, téléchargement direct, import local, rapprochement par empreinte, bascule après 30 s | 4–5 j |
+| J14 — Catalogue | MAME, traductions de fans (patchs), fiches ScreenScraper, Incontournables | 4 j |
+| J15 — Interface | Réécriture SwiftUI d'après la maquette : barre latérale, accueil, recherche, console, fiche, téléchargements, réglages | 5–6 j |
+| J16 — Conversion | CHD, RVZ, `.m3u`, ZIP ; `chdman` et `dolphin-tool` intégrés (licences jointes) | 3 j |
+| J17 — Appareils carte SD | Tous les profils carte SD, détection, carte pleine, sauvegardes (5 versions) | 4 j |
+| J18 — Réseau et Mac | SFTP, SMB, Bonjour, ajout manuel, copie au retour en ligne, OpenEmu/RetroArch | 5 j |
+
+Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation
 
