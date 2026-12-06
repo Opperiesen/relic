@@ -57,9 +57,9 @@ game (
                            romId: 1, sizeText: "", size: nil, torrent: nil, fileIndex: nil)
     let gba = Platform.all.first { $0.id == "gba" }!
     let game = GameCatalog.games(from: [file], platform: gba).first!
-    #expect(GameCatalog.screenshotURLs(for: game, on: gba).map(\.absoluteString) == [
-        "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Titles/Golden%20Sun%20(Europe).png",
-        "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Snaps/Golden%20Sun%20(Europe).png",
+    #expect(GameCatalog.screenshotURLs(for: game, on: gba).map { $0.map(\.absoluteString) } == [
+        ["https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Titles/Golden%20Sun%20(Europe).png"],
+        ["https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Snaps/Golden%20Sun%20(Europe).png"],
     ])
 }
 

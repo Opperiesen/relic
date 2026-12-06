@@ -211,6 +211,16 @@
         }
       }
     },
+    "%lld on your %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur ta %@"
+          }
+        }
+      }
+    },
     "%lld results": {
       "localizations": {
         "fr": {
@@ -261,6 +271,26 @@
         }
       }
     },
+    "A title, even misspelled: “pokemon emeraude”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un titre, même mal écrit : « pokemon emeraude »"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
     "Add Folder…": {
       "localizations": {
         "fr": {
@@ -277,6 +307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoute un dossier nommé comme un système Minerva, par exemple « Nintendo - Game Boy Advance »."
+          }
+        }
+      }
+    },
+    "Add arcade BIOS files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter les BIOS d’arcade"
           }
         }
       }
@@ -317,6 +357,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mode avancé"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous"
+          }
+        }
+      }
+    },
+    "All Consoles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les consoles"
           }
         }
       }
@@ -441,6 +501,36 @@
         }
       }
     },
+    "Card not at hand? Pick your console: games wait for it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas la carte sous la main ? Choisis ta console : les jeux l’attendront."
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer…"
+          }
+        }
+      }
+    },
+    "Check Now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "fr": {
@@ -481,6 +571,16 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
+          }
+        }
+      }
+    },
     "Clear Finished": {
       "localizations": {
         "fr": {
@@ -511,6 +611,16 @@
         }
       }
     },
+    "Consoles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consoles"
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "fr": {
@@ -537,6 +647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier maintenant"
+          }
+        }
+      }
+    },
+    "Copy the %lld waiting games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les %lld jeux en attente"
           }
         }
       }
@@ -573,6 +693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sombre"
+          }
+        }
+      }
+    },
+    "Deletes from your Mac the games already copied to a console.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efface du Mac les jeux déjà copiés sur une console."
           }
         }
       }
@@ -697,12 +827,32 @@
         }
       }
     },
+    "Downloading…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement…"
+          }
+        }
+      }
+    },
     "Downloading… it will go on your %@ once it’s done.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargement… il ira sur ta %@ une fois fini."
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements"
           }
         }
       }
@@ -837,6 +987,16 @@
         }
       }
     },
+    "For Neo Geo games and others. Only for machines you own.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les jeux Neo Geo et d’autres. Seulement pour les machines que tu possèdes."
+          }
+        }
+      }
+    },
     "For an emulator": {
       "localizations": {
         "fr": {
@@ -857,12 +1017,32 @@
         }
       }
     },
+    "Forget this console": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oublier cette console"
+          }
+        }
+      }
+    },
     "France": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "France"
+          }
+        }
+      }
+    },
+    "Free up space after copying": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libérer l’espace après copie"
           }
         }
       }
@@ -907,6 +1087,16 @@
         }
       }
     },
+    "Games you put on a console or get on your Mac show up here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les jeux que tu mets sur une console ou sur ton Mac apparaissent ici."
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "fr": {
@@ -927,12 +1117,32 @@
         }
       }
     },
+    "Get it on my Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’avoir sur mon Mac"
+          }
+        }
+      }
+    },
     "Hide demos, betas and prototypes": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Masquer démos, bêtas et prototypes"
+          }
+        }
+      }
+    },
+    "I have": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J’ai déjà"
           }
         }
       }
@@ -953,6 +1163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans ma collection"
+          }
+        }
+      }
+    },
+    "In progress": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }
@@ -1247,12 +1467,42 @@
         }
       }
     },
+    "More": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus"
+          }
+        }
+      }
+    },
+    "Must-plays": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incontournables"
+          }
+        }
+      }
+    },
     "My Collection": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ma collection"
+          }
+        }
+      }
+    },
+    "My Consoles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes consoles"
           }
         }
       }
@@ -1273,6 +1523,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ma console"
+          }
+        }
+      }
+    },
+    "My consoles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes consoles"
+          }
+        }
+      }
+    },
+    "NOT PLUGGED IN": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAS BRANCHÉE"
           }
         }
       }
@@ -1337,6 +1607,16 @@
         }
       }
     },
+    "No games yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun jeu pour l’instant."
+          }
+        }
+      }
+    },
     "No indexed Minerva folder is named “%@”. Open the matching Minerva folder, then choose Set Local Folder… from its context menu.": {
       "localizations": {
         "fr": {
@@ -1397,6 +1677,26 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        }
+      }
+    },
+    "None yet: plug in your console’s SD card.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune pour l’instant : branche la carte SD de ta console."
+          }
+        }
+      }
+    },
     "None.": {
       "localizations": {
         "fr": {
@@ -1423,6 +1723,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore testé sur cette console"
+          }
+        }
+      }
+    },
+    "Nothing downloading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun téléchargement"
+          }
+        }
+      }
+    },
+    "Nothing here yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ici pour l’instant"
           }
         }
       }
@@ -1457,6 +1777,46 @@
         }
       }
     },
+    "On my %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ma %@"
+          }
+        }
+      }
+    },
+    "On the card": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur la carte"
+          }
+        }
+      }
+    },
+    "On the console": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur la console"
+          }
+        }
+      }
+    },
+    "On this Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac"
+          }
+        }
+      }
+    },
     "On your %@": {
       "localizations": {
         "fr": {
@@ -1473,6 +1833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur ta %1$@ : %2$@ · %3$lld à copier"
+          }
+        }
+      }
+    },
+    "On your Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ton Mac"
           }
         }
       }
@@ -1513,6 +1883,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir Relic à la connexion"
+          }
+        }
+      }
+    },
+    "Other games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres jeux"
           }
         }
       }
@@ -1567,6 +1947,16 @@
         }
       }
     },
+    "Paused": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
+          }
+        }
+      }
+    },
     "Paused · %lld %%": {
       "localizations": {
         "fr": {
@@ -1583,6 +1973,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisis un jeu puis « Mettre sur ma %@ »."
+          }
+        }
+      }
+    },
+    "Pick my console": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir ma console"
           }
         }
       }
@@ -1627,12 +2027,32 @@
         }
       }
     },
+    "Play on my Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer sur mon Mac"
+          }
+        }
+      }
+    },
     "Plug in its SD card: Relic copies the waiting games by itself.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Branche sa carte SD : Relic copie tout seul les jeux en attente."
+          }
+        }
+      }
+    },
+    "Plug in your console’s SD card": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branche la carte SD de ta console"
           }
         }
       }
@@ -1727,6 +2147,16 @@
         }
       }
     },
+    "Recently added": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récemment ajoutés"
+          }
+        }
+      }
+    },
     "Refresh visited folders after %lld days": {
       "localizations": {
         "fr": {
@@ -1797,6 +2227,26 @@
         }
       }
     },
+    "Relic recognises it and puts each game where your console looks for it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relic la reconnaît et range chaque jeu là où ta console le cherche."
+          }
+        }
+      }
+    },
+    "Relic recognises the system on the card (Onion, MinUI, Knulli…) and puts each game where it looks for it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relic reconnaît le système de la carte (Onion, MinUI, Knulli…) et range chaque jeu là où il le cherche."
+          }
+        }
+      }
+    },
     "Relic shares this game with others while it’s open, as others did for you.": {
       "localizations": {
         "fr": {
@@ -1813,6 +2263,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retirer"
+          }
+        }
+      }
+    },
+    "Remove from %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer de ta %@"
           }
         }
       }
@@ -1877,6 +2337,16 @@
         }
       }
     },
+    "SD CARD PLUGGED IN": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CARTE SD BRANCHÉE"
+          }
+        }
+      }
+    },
     "SHA-1": {
       "localizations": {
         "fr": {
@@ -1907,6 +2377,16 @@
         }
       }
     },
+    "Search %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans %@"
+          }
+        }
+      }
+    },
     "Search Minerva": {
       "localizations": {
         "fr": {
@@ -1933,6 +2413,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recherche dans Minerva…"
+          }
+        }
+      }
+    },
+    "See All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout voir"
+          }
+        }
+      }
+    },
+    "See the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la fiche"
           }
         }
       }
@@ -2007,6 +2507,26 @@
         }
       }
     },
+    "Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Share my games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager mes jeux"
+          }
+        }
+      }
+    },
     "Share my games with others": {
       "localizations": {
         "fr": {
@@ -2023,6 +2543,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partage"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher"
           }
         }
       }
@@ -2127,6 +2657,16 @@
         }
       }
     },
+    "This game also needs the %@.zip BIOS file. Relic can add it for you in Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeu a aussi besoin du BIOS %@.zip. Relic peut l’ajouter pour toi dans les Réglages."
+          }
+        }
+      }
+    },
     "This game also needs the %@.zip BIOS file. Relic can add it for you: Settings › Games.": {
       "localizations": {
         "fr": {
@@ -2153,6 +2693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "À copier"
+          }
+        }
+      }
+    },
+    "Top result": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleur résultat"
           }
         }
       }
@@ -2237,12 +2787,32 @@
         }
       }
     },
+    "Updates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        }
+      }
+    },
     "Upload limit (KB/s, 0 = none)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Limite d’envoi (Ko/s, 0 = aucune)"
+          }
+        }
+      }
+    },
+    "Use this console by default": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser cette console par défaut"
           }
         }
       }
@@ -2313,12 +2883,42 @@
         }
       }
     },
+    "WAITING FOR ITS SD CARD": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EN ATTENTE DE SA CARTE SD"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente"
+          }
+        }
+      }
+    },
     "What do you play on?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sur quoi tu joues ?"
+          }
+        }
+      }
+    },
+    "What do you want to play?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel jeu veux-tu ?"
           }
         }
       }
@@ -2359,6 +2959,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tant que Relic est ouvert, il renvoie ce que tu as téléchargé, autant que tu en as reçu. C'est ce qui fait vivre Minerva."
+          }
+        }
+      }
+    },
+    "While Relic is open, others download from your Mac. That’s what keeps Minerva alive.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que Relic est ouvert, d’autres téléchargent depuis ton Mac. C’est ce qui fait vivre Minerva."
+          }
+        }
+      }
+    },
+    "While Relic is open, you share your games with others, as they did for you.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que Relic est ouvert, tu partages tes jeux avec les autres, comme ils l’ont fait pour toi."
           }
         }
       }
@@ -2443,6 +3063,16 @@
         }
       }
     },
+    "downloading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en téléchargement"
+          }
+        }
+      }
+    },
     "fan translation": {
       "localizations": {
         "fr": {
@@ -2463,6 +3093,16 @@
         }
       }
     },
+    "games on it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jeux dessus"
+          }
+        }
+      }
+    },
     "not connected": {
       "localizations": {
         "fr": {
@@ -2479,6 +3119,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "absents du dossier Minerva"
+          }
+        }
+      }
+    },
+    "picked for you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "choisie pour toi"
+          }
+        }
+      }
+    },
+    "to copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à copier"
+          }
+        }
+      }
+    },
+    "to your %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur ta %@"
           }
         }
       }

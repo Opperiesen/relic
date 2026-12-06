@@ -1,71 +1,64 @@
 import MinervaKit
 import SwiftUI
 
-/// A console's games as a grid of box art; a game opens its sheet.
+/// A console's games as a grid of box art: all, the ones I have, the ones on my console.
 struct ConsoleView: View {
     @Environment(AppModel.self) private var model
     let platform: Platform
+    @State private var show = AppModel.Show.all
+    @State private var query = ""
 
     var body: some View {
-        @Bindable var model = model
-        NavigationStack(path: $model.gamePath) {
-            ScrollView {
-                if let device = model.devices.myDevice { SDCardBanner(device: device).padding([.horizontal, .top], 24) }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 20)], spacing: 24) {
-                    ForEach(model.visibleGames) { game in
-                        NavigationLink(value: game.id) { GameCard(game: game, platform: platform) }
-                            .buttonStyle(.plain)
-                    }
-                }
-                .padding(24)
+        let games = model.games(of: platform, show: show, query: query)
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140, maximum: 190), spacing: 20)], alignment: .leading, spacing: 24) {
+                ForEach(games) { game in GameTile(ref: GameRef(platform: platform.id, game: game.id)) }
             }
-            .overlay {
-                if model.visibleGames.isEmpty && model.status == nil {
-                    if model.gameSearch.isEmpty {
-                        ContentUnavailableView("No games", systemImage: "gamecontroller",
-                                               description: Text("Minerva didn’t answer. Try again in a moment."))
-                    } else {
-                        ContentUnavailableView.search(text: model.gameSearch)
-                    }
+            .padding(24)
+        }
+        .overlay {
+            if games.isEmpty && !model.isLoading(platform) {
+                if !query.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else if model.catalogs[platform.id] == nil {
+                    ContentUnavailableView("No games", systemImage: "gamecontroller",
+                                           description: Text("Minerva didn’t answer. Try again in a moment."))
+                } else {
+                    ContentUnavailableView("Nothing here yet", systemImage: "square.grid.2x2")
                 }
-            }
-            .navigationTitle(platform.name)
-            .navigationSubtitle(model.games.isEmpty ? "" : String(localized: "\(model.games.count) games"))
-            .searchable(text: $model.gameSearch, placement: .toolbar, prompt: "Search a game")
-            .navigationDestination(for: Game.ID.self) { id in
-                if let game = model.game(id) { GameView(game: game, platform: platform) }
             }
         }
+        .navigationTitle(platform.name)
+        .navigationSubtitle(subtitle)
+        .searchable(text: $query, placement: .toolbar, prompt: "Search \(platform.name)")
+        .toolbar {
+            ToolbarItem {
+                Picker("Show", selection: $show) {
+                    Text("All").tag(AppModel.Show.all)
+                    Text("I have").tag(AppModel.Show.owned)
+                    if let device = model.devices.myDevice { Text("On my \(device.name)").tag(AppModel.Show.onConsole) }
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        .task(id: platform.id) {
+            query = ""
+            await model.loadCatalog(platform)
+        }
+    }
+
+    private var subtitle: String {
+        guard let games = model.catalogs[platform.id] else { return "" }
+        var parts = [String(localized: "\(games.count) games")]
+        if let device = model.devices.myDevice {
+            let on = games.count { g in g.releases.contains { r in r.files.allSatisfy { device.games.contains($0.path) } } }
+            if on > 0 { parts.append(String(localized: "\(on) on your \(device.name)")) }
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
-private struct GameCard: View {
-    @Environment(AppModel.self) private var model
-    let game: Game
-    let platform: Platform
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            CoverView(game: game, platform: platform)
-            Text(game.title).font(.callout.weight(.semibold)).lineLimit(2)
-            if let device = model.devices.myDevice {
-                switch model.consoleState(game.best, on: device) {
-                case .onConsole: Label("On your console", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.teal)
-                case .toCopy: Label("To copy", systemImage: "sdcard").font(.caption).foregroundStyle(.orange)
-                case .downloading: Label("Downloading", systemImage: "arrow.down.circle").font(.caption).foregroundStyle(.secondary)
-                case .notAdded, .blocked: EmptyView()
-                }
-            } else if model.owns(game.best) {
-                Label("In my collection", systemImage: "checkmark.circle.fill")
-                    .font(.caption).foregroundStyle(.teal)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// One game: its best release, one big action, the other releases tucked away.
+/// One game: box art, what it is, one big action, screenshots, the other editions tucked away.
 struct GameView: View {
     @Environment(AppModel.self) private var model
     let game: Game
@@ -73,96 +66,143 @@ struct GameView: View {
     @State private var showVersions = false
 
     var body: some View {
+        let ref = GameRef(platform: platform.id, game: game.id)
+        let info = model.info(for: ref)
         ScrollView {
-            HStack(alignment: .top, spacing: 40) {
-                CoverView(game: game, platform: platform).frame(width: 320)
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 28) {
+                HStack(alignment: .top, spacing: 36) {
+                    CoverView(game: game, platform: platform).frame(width: 280)
+                    VStack(alignment: .leading, spacing: 14) {
                         Text(game.title).font(.largeTitle.bold()).textSelection(.enabled)
-                        let info = model.info(for: game)
-                        Text([platform.name, info?.year, info?.genre, info?.publisher, game.best.size?.formatted(.byteCount(style: .file))]
+                        Text(([platform.name, info?.year, info?.genre, info?.publisher, game.best.size?.formatted(.byteCount(style: .file))])
                             .compactMap(\.self).joined(separator: " · "))
                             .foregroundStyle(.secondary)
                         if let summary = info?.summary {
-                            Text(summary).lineLimit(3).textSelection(.enabled)
+                            Text(summary).lineLimit(4).textSelection(.enabled)
+                        }
+                        MainButton(game: game, release: game.best)
+                        Text(describe(game.best) + " · " + String(localized: "picked for you"))
+                            .font(.callout).foregroundStyle(.secondary)
+                        if let bios = game.bios, !UserDefaults.standard.bool(forKey: "downloadBIOS") {
+                            Label("This game also needs the \(bios).zip BIOS file. Relic can add it for you in Settings.",
+                                  systemImage: "info.circle")
+                                .font(.callout).foregroundStyle(.secondary)
                         }
                     }
-
-                    MainAction(game: game, release: game.best)
-
-                    HStack(spacing: 12) {
-                        ForEach(GameCatalog.screenshotURLs(for: game, on: platform), id: \.self) { url in
-                            AsyncImage(url: url) { image in
-                                image.resizable().interpolation(.none).scaledToFit()
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            } placeholder: { EmptyView() }
-                            .frame(maxWidth: 260)
-                        }
-                    }
-                    .accessibilityHidden(true)
-
-                    if let bios = game.bios, !UserDefaults.standard.bool(forKey: "downloadBIOS") {
-                        Label("This game also needs the \(bios).zip BIOS file. Relic can add it for you: Settings › Games.",
-                              systemImage: "info.circle")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Version picked for you").font(.headline)
-                            Text(describe(game.best))
-                            Text(game.best.files.map(\.name).joined(separator: "\n"))
-                                .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(4)
-                    }
-
-                    if game.releases.count > 1 {
-                        DisclosureGroup("Other versions (\(game.releases.count - 1))", isExpanded: $showVersions) {
-                            ForEach(game.releases.dropFirst()) { release in
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(describe(release))
-                                        Text(release.files[0].name).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    if model.devices.myDevice != nil {
-                                        Button("Choose") { Task { await model.putOnConsole(release, of: game) } }
-                                    } else {
-                                        Button("Download") { Task { await model.download(release.files) } }
-                                            .disabled(model.owns(release))
-                                    }
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                    }
-
-                    Text("Relic shares this game with others while it’s open, as others did for you.")
-                        .font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: 560, alignment: .leading)
                 }
-                .frame(maxWidth: 560, alignment: .leading)
+
+                Screenshots(kinds: GameCatalog.screenshotURLs(for: game, on: platform), key: platform.id + "/" + game.id)
+
+                if game.releases.count > 1 {
+                    DisclosureGroup("Other versions (\(game.releases.count - 1))", isExpanded: $showVersions) {
+                        ForEach(game.releases.dropFirst()) { release in
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(describe(release))
+                                    Text(release.files[0].name).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                MainButton(game: game, release: release, compact: true)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                }
+
+                Text("Relic shares this game with others while it’s open, as others did for you.")
+                    .font(.callout).foregroundStyle(.secondary)
             }
-            .padding(40)
+            .padding(36)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(game.title)
     }
+}
 
-    /// "France · French", "USA, Europe · English" or "French · fan translation by Terminus".
-    private func describe(_ release: Release) -> String {
-        if let translator = release.translator {
-            let language = release.languages.compactMap { Locale.current.localizedString(forLanguageCode: $0.lowercased()) }
-                .joined(separator: ", ")
-            let credit = translator.isEmpty ? String(localized: "fan translation") : String(localized: "fan translation by \(translator)")
-            return [language, credit].filter { !$0.isEmpty }.joined(separator: " · ")
+/// Title screen and gameplay from libretro-thumbnails; nothing when they don't exist.
+private struct Screenshots: View {
+    let kinds: [[URL]]
+    let key: String
+    @State private var images: [NSImage] = []
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(images.indices, id: \.self) { i in
+                Image(nsImage: images[i]).resizable().interpolation(.none).scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: 320)
+            }
         }
-        let regions = release.regions.map(regionName).joined(separator: ", ")
-        let languages = release.languages.compactMap { Locale.current.localizedString(forLanguageCode: $0.lowercased()) }
-            .joined(separator: ", ")
-        return [regions, languages].filter { !$0.isEmpty }.joined(separator: " · ")
+        .accessibilityHidden(true)
+        .task(id: key) {
+            var found: [NSImage] = []
+            for (i, candidates) in kinds.enumerated() {
+                if let image = await Covers.shared.image(key: "\(key)/shot\(i)", candidates: candidates) { found.append(image) }
+            }
+            images = found
+        }
     }
+}
+
+/// "Mettre sur ma Miyoo" with a menu for the user's other consoles, then where the game stands.
+/// With no console: "Jouer sur mon Mac".
+struct MainButton: View {
+    @Environment(AppModel.self) private var model
+    let game: Game
+    let release: Release
+    var compact = false
+
+    var body: some View {
+        if let device = model.devices.myDevice {
+            switch model.consoleState(release, on: device) {
+            case .notAdded:
+                let others = model.devices.devices.filter { $0.id != device.id }
+                if others.isEmpty {
+                    Button(compact ? String(localized: "Choose") : String(localized: "Put on my \(device.name)")) { put(on: device) }
+                        .buttonStyle(.borderedProminent).controlSize(compact ? .regular : .extraLarge)
+                } else {
+                    Menu(compact ? String(localized: "Choose") : String(localized: "Put on my \(device.name)")) {
+                        ForEach(others) { other in Button("Put on my \(other.name)") { put(on: other) } }
+                    } primaryAction: { put(on: device) }
+                    .menuStyle(.button).buttonStyle(.borderedProminent).controlSize(compact ? .regular : .extraLarge)
+                    .fixedSize()
+                }
+            case .downloading:
+                Label("Downloading… it will go on your \(device.name) once it’s done.", systemImage: "arrow.down.circle")
+            case .toCopy:
+                Label(model.devices.mounted[device.id] == nil
+                      ? String(localized: "Ready: plug in your \(device.name)’s SD card to copy it.")
+                      : String(localized: "Copying to your \(device.name)…"), systemImage: "sdcard")
+                    .foregroundStyle(.orange)
+            case .onConsole:
+                Label("On your \(device.name)", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
+            case .blocked(let reason):
+                Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            }
+        } else {
+            Button(model.owns(release) ? String(localized: "Play on my Mac") : String(localized: "Get it on my Mac")) {
+                Task { await model.playOnMac(release) }
+            }
+            .buttonStyle(.borderedProminent).controlSize(compact ? .regular : .extraLarge)
+        }
+    }
+
+    private func put(on device: DevicesModel.Device) {
+        Task { await model.put(release, of: game, on: device) }
+    }
+}
+
+/// "France · French", "USA, Europe · English" or "French · fan translation by Terminus".
+func describe(_ release: Release) -> String {
+    let languages = release.languages.compactMap { Locale.current.localizedString(forLanguageCode: $0.lowercased()) }
+        .joined(separator: ", ")
+    if let translator = release.translator {
+        let credit = translator.isEmpty ? String(localized: "fan translation") : String(localized: "fan translation by \(translator)")
+        return [languages, credit].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+    let regions = release.regions.map(regionName).joined(separator: ", ")
+    return [regions, languages].filter { !$0.isEmpty }.joined(separator: " · ")
 }
 
 /// No-Intro region names in the user's language.
@@ -180,85 +220,5 @@ func regionName(_ region: String) -> String {
     case "Korea": String(localized: "Korea")
     case "Asia": String(localized: "Asia")
     default: region
-    }
-}
-
-/// "Put on my Miyoo Mini" and what happens next; plain download when there is no console.
-private struct MainAction: View {
-    @Environment(AppModel.self) private var model
-    let game: Game
-    let release: Release
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let device = model.devices.myDevice {
-                switch model.consoleState(release, on: device) {
-                case .notAdded:
-                    Button("Put on my \(device.name)") { Task { await model.putOnConsole(release, of: game) } }
-                        .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-                case .downloading:
-                    Label("Downloading… it will go on your \(device.name) once it’s done.", systemImage: "arrow.down.circle")
-                case .toCopy:
-                    Label(model.devices.mounted[device.id] == nil
-                          ? String(localized: "Ready: plug in your \(device.name)’s SD card to copy it.")
-                          : String(localized: "Copying to your \(device.name)…"), systemImage: "sdcard")
-                        .foregroundStyle(.orange)
-                case .onConsole:
-                    Label("On your \(device.name)", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
-                case .blocked(let reason):
-                    Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                }
-                if !model.owns(release) {
-                    Button("Download only to my Mac") { Task { await model.download(release.files) } }
-                        .buttonStyle(.link)
-                }
-            } else if model.owns(release) {
-                Label("In my collection", systemImage: "checkmark.circle.fill").foregroundStyle(.teal)
-            } else {
-                Button("Download") { Task { await model.download(release.files) } }
-                    .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-            }
-        }
-    }
-}
-
-/// "On your SD card: 12 games · 3 to copy", and what to do about it.
-private struct SDCardBanner: View {
-    @Environment(AppModel.self) private var model
-    let device: DevicesModel.Device
-
-    var body: some View {
-        let states = model.devices.files(of: device).map { model.devices.status(of: $0, on: device) }
-        let onCard = states.count { $0 == .onDevice }
-        let toCopy = states.count { $0 == .toCopy }
-        let downloading = states.count { $0 == .toDownload }
-        let plugged = model.devices.mounted[device.id] != nil
-        HStack(spacing: 14) {
-            Image(systemName: plugged ? "sdcard.fill" : "sdcard").font(.title2).foregroundStyle(plugged ? .teal : .secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("On your \(device.name): \(String(localized: "\(onCard) games")) · \(toCopy) to copy").font(.headline)
-                Group {
-                    if let progress = model.devices.progress {
-                        Text(progress)
-                    } else if downloading > 0 {
-                        Text("\(downloading) downloading.")
-                    } else if !plugged && toCopy > 0 {
-                        Text("Plug in its SD card: Relic copies the waiting games by itself.")
-                    } else if !plugged {
-                        Text("Pick a game and choose “Put on my \(device.name)”.")
-                    } else {
-                        Text(model.devices.freeSpace(of: device) ?? "")
-                    }
-                }
-                .font(.callout).foregroundStyle(.secondary)
-            }
-            Spacer()
-            if plugged && toCopy > 0 && model.devices.progress == nil {
-                Button("Copy now") { Task { await model.devices.copyPending(device) } }
-            }
-            if plugged { Button("Eject") { model.devices.eject(device) } }
-        }
-        .padding(14)
-        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
     }
 }

@@ -14,7 +14,11 @@ final class Covers {
     private var missing: Set<String> = []
 
     func image(for game: Game, on platform: Platform) async -> NSImage? {
-        let key = platform.id + "/" + game.id
+        await image(key: platform.id + "/" + game.id, candidates: GameCatalog.coverURLs(for: game, on: platform))
+    }
+
+    /// The first candidate that exists, downscaled and cached under `key`.
+    func image(key: String, candidates: [URL]) async -> NSImage? {
         if let image = memory.object(forKey: key as NSString) { return image }
         if missing.contains(key) { return nil }
         let file = folder.appending(path: SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined() + ".png")
@@ -22,7 +26,7 @@ final class Covers {
             memory.setObject(image, forKey: key as NSString)
             return image
         }
-        for url in GameCatalog.coverURLs(for: game, on: platform) {
+        for url in candidates {
             guard let data = await Self.fetch(url), let small = Self.downscale(data) else { continue }
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try? small.write(to: file)
