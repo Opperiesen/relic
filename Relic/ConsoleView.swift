@@ -7,9 +7,11 @@ struct ConsoleView: View {
     let platform: Platform
     @State private var show = AppModel.Show.all
     @State private var query = ""
+    /// What the search found for `query`, in its order; nil when nothing is typed.
+    @State private var hits: [Game.ID]?
 
     var body: some View {
-        let games = model.games(of: platform, show: show, query: query)
+        let games = model.games(of: platform, show: show, hits: hits)
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140, maximum: 190), spacing: 20)], alignment: .leading, spacing: 24) {
                 ForEach(games) { game in GameTile(ref: GameRef(platform: platform.id, game: game.id)) }
@@ -18,7 +20,7 @@ struct ConsoleView: View {
         }
         .overlay {
             if games.isEmpty && !model.isLoading(platform) {
-                if !query.isEmpty {
+                if hits != nil {
                     ContentUnavailableView.search(text: query)
                 } else if model.catalogs[platform.id] == nil {
                     ContentUnavailableView("No games", systemImage: "gamecontroller",
@@ -43,7 +45,17 @@ struct ConsoleView: View {
         }
         .task(id: platform.id) {
             query = ""
+            hits = nil
             await model.loadCatalog(platform)
+        }
+        // After a short pause; a newer keystroke cancels this one. The grid keeps the previous results meanwhile.
+        .task(id: query) {
+            let text = query.trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty else { hits = nil; return }
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled else { return }
+            let found = await model.search.search(text, in: platform.id, limit: 1_000).map(\.game)
+            if !Task.isCancelled { hits = found }
         }
     }
 

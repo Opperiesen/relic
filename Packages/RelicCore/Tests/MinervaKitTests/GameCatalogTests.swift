@@ -79,11 +79,7 @@ private let english = GamePreferences(language: "En", regions: ["USA", "Europe",
         #expect(GameCatalog.displayTitle("Advance Wars") == "Advance Wars")
     }
 
-    @Test func searchFindsTheOtherLanguagesTitle() {
-        #expect(GameCatalog.searchQueries(for: "pokemon émeraude").contains("Pokemon - Emerald Version"))
-        #expect(GameCatalog.searchQueries(for: "pokemon emerald").contains("Pokemon - Version Emeraude"))
-        #expect(GameCatalog.searchQueries(for: "advance wars") == ["advance wars"])
-        #expect(GameCatalog.searchQueries(for: "  ").isEmpty)
+    @Test func arcadeTitlesAreSearchable() {
         #expect(GameCatalog.arcadeZips(matching: "metal slug x").contains("mslugx"))
     }
 
@@ -94,16 +90,7 @@ private let english = GamePreferences(language: "En", regions: ["USA", "Europe",
         #expect(Platform.makers.first == "Nintendo")
     }
 
-    @Test func searchToleratesAccentsTyposAndOtherLanguages() {
-        let game = GameCatalog.games(from: files(["Pokemon - Emerald Version (USA, Europe).zip",
-                                                  "Pokemon - Version Emeraude (France).zip"]),
-                                     platform: gba, preferences: french)[0]
-        for query in ["pokemon emeraude", "Pokémon Émeraude", "pokemno emerald", "emer", "POKEMON"] {
-            #expect(GameCatalog.matches(game, query: query), "\(query)")
-        }
-        for query in ["ruby", "pokemon rubis", "emr"] {
-            #expect(!GameCatalog.matches(game, query: query), "\(query)")
-        }
+    @Test func typoDistance() {
         #expect(GameCatalog.isTypo("emerad", of: "emeraude"))
         #expect(!GameCatalog.isTypo("zelda", of: "metroid"))
     }

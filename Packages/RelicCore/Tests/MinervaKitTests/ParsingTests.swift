@@ -86,13 +86,6 @@ func fixtureText(_ name: String) throws -> String {
     }
 }
 
-@Test func rateLimiterSpacesCalls() async throws {
-    let limiter = RateLimiter(requestsPerSecond: 20)
-    let start = ContinuousClock.now
-    for _ in 0..<5 { try await limiter.wait() }
-    #expect(ContinuousClock.now - start >= .milliseconds(195))
-}
-
 @Suite struct SearchHitTests {
     @Test func parsesApiResults() throws {
         let hits = try SearchHit.parse(Data(contentsOf: fixtureURL("search-advance-wars.json")))

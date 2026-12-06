@@ -1,14 +1,12 @@
 import Foundation
 
-/// HTTP access to minerva-archive.org, rate limited (2 requests/s by default) and identified as Relic.
+/// HTTP access to minerva-archive.org, identified as Relic.
 public struct MinervaClient: Sendable {
     private let session: URLSession
-    private let limiter: RateLimiter
     private let userAgent: String
 
-    public init(session: URLSession = .shared, requestsPerSecond: Double = 2, version: String = "0.1") {
+    public init(session: URLSession = .shared, version: String = "0.1") {
         self.session = session
-        self.limiter = RateLimiter(requestsPerSecond: requestsPerSecond)
         self.userAgent = "Relic/\(version)"
     }
 
@@ -28,7 +26,6 @@ public struct MinervaClient: Sendable {
     }
 
     public func data(_ url: URL) async throws -> Data {
-        try await limiter.wait()
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
