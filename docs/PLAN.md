@@ -293,6 +293,20 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 - Tests : 63 (+ `RELIC_LIVE=1 swift test --filter liveGameInfo`)
 - Limites : les jeux MAME ajoutés après 2016 n'ont pas de titre et restent cachés ; le catalogue d'une console charge aussi son dossier TOSEC (une page de plus, en cache une semaine)
 
+**Résultats J15 (6 déc. 2026)** — J15 fait :
+- **Barre latérale** : Rechercher, Mes consoles (« Aucune » ou la console branchée), Téléchargements ; consoles que les profils des appareils savent lancer (sinon 8 populaires) ; « Toutes les consoles » repliées ; Réglages en bas
+- **Accueil** : grand champ, recherche dans toutes les consoles chargées (fautes tolérées, consoles de l'utilisateur d'abord) ; les consoles que l'index local connaît pour la requête sont chargées au passage ; meilleur résultat avec son bouton ; sans console : bandeau « Branche la carte SD » ; « Récemment ajoutés » ; Incontournables de chaque console de la barre latérale
+- **Console** : grille de jaquettes, Tous / J'ai déjà (Mac ou une console) / Sur ma <console>, recherche dans la console ; les jeux seulement MAME sont masqués si la console n'a pas de MAME
+- **Fiche** : jaquette, année · genre · éditeur · taille, résumé, gros bouton « Mettre sur ma <console> » avec menu pour les autres consoles, statut, version choisie, captures (titre et jeu, chargées et mises en cache comme les jaquettes), autres versions avec « Choisir »
+- **Sans console** : « L'avoir sur mon Mac » puis « Jouer sur mon Mac » (ouvre OpenEmu s'il est là, sinon le Finder) ; l'intégration RetroArch reste pour J18
+- **Mes consoles** : onglets par console, carte (branchée / en attente de sa carte / pas branchée, profil, place libre), jeux dessus / à copier / en téléchargement, copier, éjecter, liste des jeux avec retrait ; sans console : brancher la carte, ou choisir sa console pour que les jeux l'attendent (remplace l'assistant)
+- **Téléchargements** : en cours (pause, reprise, retrait), terminés (afficher dans le Finder), phrase sur le partage
+- **Réglages** (une page) : langue des jeux, région, mes consoles, dossier des jeux, partage, libérer l'espace après copie (efface le fichier du Mac après une copie réussie), BIOS d'arcade, mises à jour
+- **« Mettre sur ma… »** vise la console branchée en dernier
+- Supprimés : navigateur Minerva, mode avancé, Ma collection, fenêtre Transferts, icône de barre des menus, assistant, réglages Réseau / Index / Apparence / Général
+- Vérifié dans l'app (build de dev) : accueil, recherche « pokemno emerad » → Pokémon Émeraude, fiche avec captures, grille GBA, Mes consoles vide, Téléchargements vide, Réglages ; interface en français
+- Écarts : dossier des jeux par défaut inchangé (`~/Games/Relic`, pour ne pas perdre les jeux déjà téléchargés) ; le résumé des fiches reste en anglais (PlayStation, PS2, PSP)
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation

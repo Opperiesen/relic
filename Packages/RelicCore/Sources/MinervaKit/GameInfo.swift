@@ -113,11 +113,12 @@ public struct GameInfoSource: Sendable {
 }
 
 extension GameCatalog {
-    /// In-game screenshots from libretro-thumbnails (title screen, then gameplay), named like the box art.
-    public static func screenshotURLs(for game: Game, on platform: Platform) -> [URL] {
-        let covers = coverURLs(for: game, on: platform).prefix(1)
-        return covers.flatMap { cover in
-            ["Named_Titles", "Named_Snaps"].map { folder in
+    /// In-game screenshots from libretro-thumbnails, named like the box art: the title screen's candidates,
+    /// then the gameplay's, each best release first.
+    public static func screenshotURLs(for game: Game, on platform: Platform) -> [[URL]] {
+        let covers = coverURLs(for: game, on: platform)
+        return ["Named_Titles", "Named_Snaps"].map { folder in
+            covers.map { cover in
                 cover.deletingLastPathComponent().deletingLastPathComponent()
                     .appending(path: folder).appending(path: cover.lastPathComponent)
             }

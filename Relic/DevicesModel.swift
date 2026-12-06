@@ -62,7 +62,7 @@ final class DevicesModel {
         }
     }
 
-    /// The console the app puts games on: the one picked in the assistant, else the first known.
+    /// The console the app puts games on: the one plugged in last (or picked), else the first known.
     var myDevice: Device? {
         let id = UserDefaults.standard.string(forKey: "myDevice")
         return devices.first { $0.id == id } ?? devices.first
@@ -167,6 +167,8 @@ final class DevicesModel {
                 errors[file.path] = nil
                 try? manifest.save(to: volume)
                 manifests[device.id] = manifest
+                // ponytail: deleting stops sharing that file; only done when the user asked for it in Settings.
+                if UserDefaults.standard.bool(forKey: "freeSpaceAfterCopy") { try? FileManager.default.removeItem(at: source) }
             case .failure(let error):
                 errors[file.path] = String(describing: error)
             }
@@ -205,6 +207,8 @@ final class DevicesModel {
         }
         mounted[uuid] = url
         manifests[uuid] = DeviceManifest.load(from: url)
+        // "Put on my…" aims at the console plugged in last.
+        UserDefaults.standard.set(uuid, forKey: "myDevice")
         guard let device = devices.first(where: { $0.id == uuid }) else { return }
         let pending = files(of: device).count { status(of: $0, on: device) == .toCopy }
         if announce {

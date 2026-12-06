@@ -39,17 +39,13 @@ struct RelicApp: App {
             }
         }
         Settings {
-            if let model { SettingsView().environment(model) }
+            if let model { SettingsView(updater: updater.updater).environment(model) }
         }
-        MenuBarExtra("Relic", systemImage: "arrow.down.circle") {
-            if let model { MenuBarView().environment(model) }
-        }
-        .menuBarExtraStyle(.window)
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// Closing the last window quits, unless something is downloading or seeding (the menu bar keeps it alive).
+    /// Closing the last window quits, unless something is downloading or seeding (the Dock icon stays).
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         MainActor.assumeIsolated { !(TransferManager.current?.hasActivity ?? false) }
     }
