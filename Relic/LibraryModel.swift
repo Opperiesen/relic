@@ -30,7 +30,11 @@ final class LibraryModel {
 
     private(set) var systems: [System] = []
     /// By `CatalogFile.path`, for every scanned system.
-    private(set) var status: [String: SystemMatch.Status] = [:]
+    private(set) var status: [String: SystemMatch.Status] = [:] {
+        didSet { onChange?() }
+    }
+    /// Called when what the Mac has changes (the consoles' boards depend on it).
+    @ObservationIgnored var onChange: (() -> Void)?
     private(set) var verifications: [String: Verification] = [:] {
         didSet { try? JSONEncoder().encode(verifications).write(to: verifiedFile, options: .atomic) }
     }

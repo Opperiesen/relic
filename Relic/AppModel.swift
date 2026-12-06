@@ -48,6 +48,8 @@ final class AppModel {
     /// Each loaded console's games, best release first (GameCatalog), the same by id, and their sheets.
     private(set) var catalogs: [String: [Game]] = [:]
     private var gamesById: [String: [Game.ID: Game]] = [:]
+    /// Catalog file path → the game it belongs to, across loaded consoles.
+    private var gameByFile: [String: GameRef] = [:]
     private(set) var sheets: [String: [String: GameInfo]] = [:]
     private var loading: Set<String> = []
     /// Every loaded console's games, searchable by title.
@@ -82,6 +84,7 @@ final class AppModel {
         library = LibraryModel(indexer: indexer, support: support)
         transfers.folderFor = { [library] in library.localFolder(for: $0) }
         devices = DevicesModel(library: library, transfers: transfers, store: indexer.store)
+        library.onChange = { [devices] in devices.rebuildBoards() }
         transfers.onFinish = { [library, devices] in
             Task {
                 await library.scanAll()
@@ -150,6 +153,9 @@ final class AppModel {
             }.value
             self.catalogs[platform.id] = games
             self.gamesById[platform.id] = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            for game in games {
+                for release in game.releases { for file in release.files { self.gameByFile[file.path] = GameRef(platform: platform.id, game: game.id) } }
+            }
             await self.search.update(platform, games: games)
             // Results get better as consoles arrive.
             if !self.searchText.isEmpty { self.searchChanged() }
@@ -188,7 +194,9 @@ final class AppModel {
         switch show {
         case .all: break
         case .owned: games = games.filter(ownsAnywhere)
-        case .onConsole: games = games.filter { g in device.map { d in g.releases.contains { r in r.files.allSatisfy { d.games.contains($0.path) } } } ?? false }
+        case .onConsole:
+            let board = device.map(devices.board(of:)) ?? .empty
+            games = games.filter { g in g.releases.contains { board.state(ofEdition: $0.files.map(\.path)) != nil } }
         }
         return games
     }
@@ -196,7 +204,7 @@ final class AppModel {
     /// "J'ai déjà": on this Mac, or on one of the user's consoles.
     func ownsAnywhere(_ game: Game) -> Bool {
         game.releases.contains { r in
-            owns(r) || devices.devices.contains { d in r.files.allSatisfy { d.games.contains($0.path) } }
+            owns(r) || devices.devices.contains { devices.board(of: $0).state(ofEdition: r.files.map(\.path)) != nil }
         }
     }
 
@@ -212,9 +220,7 @@ final class AppModel {
         guard let device = devices.myDevice else { return [] }
         var seen = Set<GameRef>()
         return device.games.reversed().compactMap { path -> GameRef? in
-            guard let file = try? store.file(at: path), let p = Platform.platform(forFolder: file.folder),
-                  let game = catalogs[p.id]?.first(where: { $0.releases.contains { $0.files.contains(file) } }) else { return nil }
-            let ref = GameRef(platform: p.id, game: game.id)
+            guard let ref = gameByFile[path] else { return nil }
             return seen.insert(ref).inserted ? ref : nil
         }
         .prefix(6).map(\.self)
@@ -262,18 +268,17 @@ final class AppModel {
 
     /// Where a release stands for a console. Worst file wins (a disc still downloading → downloading).
     func consoleState(_ release: Release, on device: DevicesModel.Device) -> ConsoleState {
-        guard release.files.allSatisfy({ device.games.contains($0.path) }) else {
-            for file in release.files {
-                if case .blocked(let reason) = devices.status(of: file, on: device) { return .blocked(reason) }
+        switch devices.board(of: device).state(ofEdition: release.files.map(\.path)) {
+        case .onDevice: return .onConsole
+        case .toCopy: return .toCopy
+        case .toDownload: return .downloading
+        case .blocked(let reason): return .blocked(reason)
+        case nil:
+            if let blocker = release.files.lazy.compactMap({ self.devices.blocker(for: $0, on: device) }).first {
+                return .blocked(blocker.description)
             }
             return .notAdded
         }
-        let states = release.files.map { devices.status(of: $0, on: device) }
-        if let blocked = states.first(where: { if case .blocked = $0 { true } else { false } }),
-           case .blocked(let reason) = blocked { return .blocked(reason) }
-        if states.contains(.toDownload) { return .downloading }
-        if states.contains(.toCopy) { return .toCopy }
-        return .onConsole
     }
 
     /// Downloads the game if needed and queues it for the console; copies now if the console is plugged in.

@@ -84,8 +84,8 @@ private struct ConsoleCard: View {
 
     var body: some View {
         let devices = model.devices
-        let states = devices.files(of: device).map { devices.status(of: $0, on: device) }
-        let toCopy = states.count { $0 == .toCopy }
+        let board = devices.board(of: device)
+        let toCopy = board.count(.toCopy)
         let plugged = devices.isConnected(device)
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
@@ -113,9 +113,9 @@ private struct ConsoleCard: View {
                     .background(.red.opacity(0.1), in: .rect(cornerRadius: 12))
             }
             HStack(spacing: 12) {
-                Stat(value: states.count { $0 == .onDevice }, label: "games on it")
+                Stat(value: board.count(.onDevice), label: "games on it")
                 Stat(value: toCopy, label: "to copy", tint: toCopy > 0 ? .orange : nil)
-                Stat(value: states.count { $0 == .toDownload }, label: "downloading")
+                Stat(value: board.count(.toDownload), label: "downloading")
             }
             HStack {
                 if plugged {
