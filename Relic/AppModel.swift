@@ -38,6 +38,10 @@ final class AppModel {
     let devices: DevicesModel
     private var store: CatalogStore { indexer.store }
     private let infoSource = GameInfoSource(cacheDirectory: URL.cachesDirectory.appending(path: "Relic/info"))
+    /// Grouped games per console, saved between launches.
+    private let catalog: Catalog
+    /// What each shown console's games were built for (see `Catalog.Snapshot.key`).
+    private var catalogKeys: [String: String] = [:]
 
     var sidebarSelection: String? = searchTag {
         didSet { if oldValue != sidebarSelection { path = [] } }
@@ -80,6 +84,9 @@ final class AppModel {
             store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
             client: MinervaClient(),
             torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
+        let info = Bundle.main.infoDictionary
+        catalog = Catalog(indexer: indexer, cacheDirectory: URL.cachesDirectory.appending(path: "Relic/games"),
+                          version: "\(info?["CFBundleShortVersionString"] ?? "")-\(info?["CFBundleVersion"] ?? "")")
         transfers = try TransferManager(indexer: indexer, support: support)
         library = LibraryModel(indexer: indexer, support: support)
         transfers.folderFor = { [library] in library.localFolder(for: $0) }
@@ -135,32 +142,35 @@ final class AppModel {
         return Platform.all.filter { !shown.contains($0.id) }
     }
 
-    /// Lists the console's Minerva folders (cached for a week), groups their files into games off the main
-    /// thread, and hands them to the search.
+    /// Shows the games saved last time at once, then makes sure the listings are fresh and regroups only if
+    /// something changed (`Catalog`). Each new set of games goes to the search.
     func loadCatalog(_ platform: Platform, force: Bool = false, quietly: Bool = false) async {
         guard force || catalogs[platform.id] == nil, !loading.contains(platform.id) else { return }
         loading.insert(platform.id)
         defer { loading.remove(platform.id) }
-        let (indexer, store, preferences) = (indexer, store, preferences)
+        let preferences = preferences
+        if let saved = await catalog.cached(platform, preferences: preferences), saved.key != catalogKeys[platform.id] {
+            await show(saved, of: platform)
+        }
+        let catalog = catalog
         await run(catalogs[platform.id] == nil && !quietly ? String(localized: "Loading \(platform.name)…") : nil) {
-            let games = try await Task.detached(priority: quietly ? .utility : .userInitiated) { () -> [Game] in
-                var files: [CatalogFile] = []
-                for folder in platform.folders + platform.translations {
-                    try await indexer.refresh(folder)
-                    files += try store.files(in: folder)
-                }
-                return GameCatalog.games(from: files, platform: platform, preferences: preferences)
-            }.value
-            self.catalogs[platform.id] = games
-            self.gamesById[platform.id] = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            for game in games {
-                for release in game.releases { for file in release.files { self.gameByFile[file.path] = GameRef(platform: platform.id, game: game.id) } }
-            }
-            await self.search.update(platform, games: games)
-            // Results get better as consoles arrive.
-            if !self.searchText.isEmpty { self.searchChanged() }
+            let fresh = try await catalog.games(for: platform, preferences: preferences)
+            if fresh.key != self.catalogKeys[platform.id] { await self.show(fresh, of: platform) }
         }
         if sheets[platform.id] == nil { sheets[platform.id] = await infoSource.table(for: platform) }
+    }
+
+    private func show(_ snapshot: Catalog.Snapshot, of platform: Platform) async {
+        let games = snapshot.games
+        catalogs[platform.id] = games
+        catalogKeys[platform.id] = snapshot.key
+        gamesById[platform.id] = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for game in games {
+            for release in game.releases { for file in release.files { gameByFile[file.path] = GameRef(platform: platform.id, game: game.id) } }
+        }
+        await search.update(platform, games: games)
+        // Results get better as consoles arrive.
+        if !searchText.isEmpty { searchChanged() }
     }
 
     /// After a language or region change: regroup every loaded console.

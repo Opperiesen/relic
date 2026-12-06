@@ -20,7 +20,7 @@ public struct GamePreferences: Sendable, Equatable {
 }
 
 /// One edition of a game: a file, or one file per disc.
-public struct Release: Sendable, Identifiable, Equatable {
+public struct Release: Sendable, Identifiable, Equatable, Codable {
     public let files: [CatalogFile]
     public let title: String
     public let regions: [String]
@@ -56,7 +56,7 @@ extension Release {
 }
 
 /// What a beginner sees as one line: every edition of the same game, best one first.
-public struct Game: Sendable, Identifiable, Equatable {
+public struct Game: Sendable, Identifiable, Equatable, Codable {
     public let id: String
     public let releases: [Release]
     /// Arcade BIOS zip the game needs, e.g. "neogeo".
