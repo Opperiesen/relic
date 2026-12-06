@@ -81,3 +81,23 @@ func downloadsTwoFilesOfOneTorrentToTheirOwnFolders() async throws {
     #expect(FileManager.default.fileExists(atPath: dir.appending(path: "B/wario.zip").path))
     #expect(!FileManager.default.fileExists(atPath: dir.appending(path: "A/aw.zip.part").path))
 }
+
+/// Minerva's big folders ship torrents over libtorrent's default 10 MB (Redump PlayStation 2: 24 MB).
+@Test func opensTorrentsOverTenMegabytes() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let pieces = 600_000, pieceLength = 16_384
+    func string(_ s: String) -> Data { Data("\(s.utf8.count):\(s)".utf8) }
+    var info = Data("d".utf8)
+    info += string("files") + Data("ld".utf8) + string("length") + Data("i\(pieces * pieceLength)e".utf8)
+    info += string("path") + Data("l".utf8) + string("Game (Europe).zip") + Data("eee".utf8)
+    info += string("name") + string("Big")
+    info += string("piece length") + Data("i\(pieceLength)e".utf8)
+    info += string("pieces") + Data("\(pieces * 20):".utf8) + Data(count: pieces * 20)
+    info += Data("e".utf8)
+    let torrent = dir.appending(path: "big.torrent")
+    try (Data("d".utf8) + string("info") + info + Data("e".utf8)).write(to: torrent)
+    #expect(try Data(contentsOf: torrent).count > 10_000_000)
+
+    #expect(try TorrentSession.fileIndex(in: torrent, endingWith: "Game (Europe).zip") == 0)
+}
