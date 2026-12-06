@@ -213,6 +213,46 @@ Aussi : la fenêtre de mise à jour Sparkle affiche toute la page GitHub de la r
 - Notes de version : message du tag annoté (`scripts/release-notes.py`) → description HTML dans l'appcast (fenêtre Sparkle) et texte de la Release GitHub ; sans tag annoté, lien vers la Release comme avant
 - Test sur une vraie Miyoo Mini **reporté** (pas de console pour l'instant) : tous les profils restent « Pas encore testé ». À faire dès qu'une console est disponible : un jeu GBA, un jeu Neo Geo avec `neogeo.zip` (dossier `Roms/FBNEO` à confirmer), puis passer `onion.json` à `verified: true`
 
+## v0.3 — Refonte
+
+La direction v0.2 (assistant, page console unique, maquettes « wow » sombres, consoles dessinées) est abandonnée en entier. Décisions (grill du 6 déc. 2026), qui remplacent celles de la v0.2 là où elles divergent :
+
+**Produit**
+- **Cible** : le débutant. **Promesse** : « Choisis un jeu, il arrive sur ta console. » Toute fonction se justifie par rapport à elle.
+- **Code** : le moteur reste (MinervaKit, TorrentEngine, LibraryKit, DeviceKit). Toute l'interface SwiftUI est réécrite d'après la nouvelle maquette.
+- **Style** : app macOS 26 native, Liquid Glass, clair et sombre automatiques, couleur d'accent du système. La personnalité vient des jaquettes en grandes grilles : pas de console dessinée, pas de néons, pas d'animation décorative.
+- **Langues de l'app** : français et anglais.
+
+**Jeux et sources**
+- **Sources de fichiers** : Minerva (torrent), Internet Archive, sites de téléchargement direct No-Intro/Redump, import local (Mac ou carte SD). Liste fixée par Relic, derrière une abstraction `Source` qui rend l'ajout facile ; pas de source ajoutée par l'utilisateur en v1.
+- **Fusion invisible** : un jeu reste un jeu, rapproché entre sources par son empreinte No-Intro/Redump. La source n'apparaît que dans « Autres versions ».
+- **Bascule automatique** vers la source suivante si la première ne répond pas (aucun pair après 30 s, erreur HTTP).
+- **Catalogue** : No-Intro, Redump, arcade FBNeo et MAME, traductions de fans et romhacks connus, présentés comme versions du jeu d'origine (« Mother 3 — Français (traduction fan) »). TOSEC, démos, protos et homebrew : seulement par la recherche, si une source les a.
+- **Jeu sans source** : grisé dans la recherche (« Pas disponible pour l'instant »), absent des grilles.
+- **Métadonnées** : jaquettes (libretro-thumbnails), plus résumé, année, genre et captures (ScreenScraper ou IGDB, à choisir).
+- **Conversion automatique** au format de la console : CHD (CD), RVZ (GameCube/Wii), `.m3u` (multi-disques), ZIP décompressés. `chdman` et `dolphin-tool` intégrés à l'app.
+
+**Appareils**
+- **Profils** : Onion, MinUI, NextUI, Knulli, Batocera, ArkOS, ROCKNIX, muOS, MiSTer, EverDrive (GBA, N64, MD, SNES), Analogue Pocket (openFPGA), EmuDeck, RetroDECK, ES-DE (couvre Daijishou et Beacon), RetroArch.
+- **Transferts** : carte SD branchée sur le Mac ; Steam Deck et Linux en SFTP ; Windows en SMB ; Android par carte SD ou par réseau (app serveur SFTP/SMB). Pas de MTP.
+- **Ajout** : carte SD détectée au branchement par ses dossiers caractéristiques ; appareil réseau par « Ajouter une console » (Bonjour, sinon nom ou IP).
+- **Plusieurs consoles** : le bouton vise la dernière branchée, un menu permet d'en choisir une autre.
+- **Sur le Mac** : ajout direct dans OpenEmu, sinon dans le dossier de RetroArch.
+- **Sauvegardes** : copiées sur le Mac à chaque branchement ou connexion, 5 versions gardées, pas de synchronisation retour en v1.
+
+**Écrans**
+- **Barre latérale** : Rechercher (accueil), Ma console, consoles du catalogue, Téléchargements.
+- **Premier lancement** : pas d'assistant. L'app s'ouvre sur la recherche avec un bandeau « Branche la carte SD de ta console ». Langue des jeux : celle du Mac.
+- **Accueil** : grand champ de recherche, « Récemment ajoutés à tes consoles », puis « Incontournables » par console. Pendant la saisie, les résultats remplacent l'écran.
+- **Fiche de jeu** : jaquette, titre, console, année, genre, résumé de 3 lignes, 2 ou 3 captures, un gros bouton « Mettre sur ma Miyoo » avec menu, statut, autres versions repliées.
+- **Console** : grille de jaquettes, filtre « J'ai déjà » (remplace l'écran Collection).
+- **Téléchargements** : section de la barre latérale (remplace la fenêtre Transferts).
+- **Réglages** (une page) : langue des jeux, ordre des régions, mes consoles, dossier des jeux, partage (actif par défaut, expliqué au premier téléchargement), libérer l'espace après copie (désactivé par défaut), BIOS arcade, mises à jour.
+- **Stockage** : `~/Jeux Relic` ; au-delà de 90 % de disque plein, Relic propose de nettoyer les jeux déjà copiés.
+- **Supprimés** : mode avancé, icône de barre des menus, fenêtre Transferts, onboarding, écran Collection.
+
+### Maquette
+Nouveau canvas (l'ancien reste archivé tel quel) : accueil, résultats de recherche, grille d'une console, fiche de jeu, Ma console (SD branchée, réseau, sauvegardes), ajout d'une console réseau, téléchargements, réglages. Chaque écran en clair et en sombre. Les jalons d'implémentation (J13+) seront découpés après validation de la maquette.
 
 ## Estimation
 
