@@ -60,8 +60,11 @@ final class LibraryModel {
     }
 
     /// Where files of that catalog folder live (and are downloaded to).
+    /// Fan translations share their console's folder; MAME games get a "MAME" folder.
     func localFolder(for path: String) -> URL {
+        let path = Platform.systemFolder(of: path)
         if let mapped = folders[path] { return URL(filePath: mapped) }
+        if path.hasPrefix("MAME/") { return downloadRoot.appending(path: "MAME") }
         return downloadRoot.appending(path: path.split(separator: "/").last.map(String.init) ?? path)
     }
 
@@ -96,6 +99,7 @@ final class LibraryModel {
         let root = (try? FileManager.default.contentsOfDirectory(at: downloadRoot, includingPropertiesForKeys: nil,
                                                                   options: .skipsHiddenFiles)) ?? []
         for dir in root {
+            if dir.lastPathComponent == "MAME" { paths.insert("MAME/ROMs (non-merged)"); continue }
             let named = (try? indexer.store.folders(named: dir.lastPathComponent)) ?? []
             if named.count == 1 { paths.insert(named[0].path) }
         }
@@ -112,7 +116,10 @@ final class LibraryModel {
             if try indexer.store.files(in: path).contains(where: { $0.size == nil }) {
                 try await indexer.loadTorrent(for: path)
             }
-            let catalog = try indexer.store.files(in: path)
+            // Fan translations live in the console's folder too: match the ones already listed.
+            let translations = try (Platform.platform(forFolder: path)?.translations ?? [])
+                .flatMap { try indexer.store.files(in: $0) }.filter { $0.name.contains("[tr ") }
+            let catalog = try indexer.store.files(in: path) + translations
             let files = (try? LibraryScanner.scan(local)) ?? []
             let match = SystemMatch(catalog: catalog, local: files)
             matches[path] = (catalog, match)

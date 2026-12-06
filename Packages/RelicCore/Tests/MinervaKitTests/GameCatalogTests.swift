@@ -116,3 +116,58 @@ private let english = GamePreferences(language: "En", regions: ["USA", "Europe",
         #expect(GameCatalog.coverURLs(for: sf2, on: arcade).first?.lastPathComponent == "Street Fighter II_ The World Warrior (World 910522).png")
     }
 }
+
+private func catalogFile(_ folder: String, _ name: String) -> CatalogFile {
+    CatalogFile(path: folder + "/" + name, folder: folder, name: name, romId: 1, sizeText: "", size: nil, torrent: nil, fileIndex: nil)
+}
+
+@Test func fanTranslationsJoinTheirGameInTheUsersLanguage() throws {
+    let found = Platform.all.first { $0.id == "snes" }
+    let snes = try #require(found)
+    let tosec = snes.translations[0]
+    let files = [
+        catalogFile(snes.folders[0], "Chrono Trigger (USA).zip"),
+        catalogFile(tosec, "Chrono Trigger (1995)(Square)(US)[tr fr Terminus].zip"),
+        catalogFile(tosec, "Chrono Trigger (1995)(Square)(US)[tr fr Terminus][b].zip"),
+        catalogFile(tosec, "Chrono Trigger (1995)(Square)(US)[tr de Gruppe].zip"),
+        catalogFile(tosec, "Chrono Trigger (1995)(Square)(US).zip"),
+        catalogFile(snes.folders[0], "Secret of Mana (France).zip"),
+        catalogFile(tosec, "Secret of Mana (1993)(Square)(US)[tr fr Genius].zip"),
+    ]
+    let games = GameCatalog.games(from: files, platform: snes, preferences: GamePreferences(language: "Fr"))
+    let chronoGame = games.first { $0.title == "Chrono Trigger" }
+    let chrono = try #require(chronoGame)
+    #expect(chrono.releases.count == 2)
+    #expect(chrono.best.translator == "Terminus")  // French fan translation before the English original
+    #expect(chrono.releases[1].translator == nil)
+    let manaGame = games.first { $0.title == "Secret of Mana" }
+    let mana = try #require(manaGame)
+    #expect(mana.best.translator == nil)  // an official French release stays first
+    #expect(Platform.systemFolder(of: tosec) == snes.folders[0])
+    #expect(Platform.systemFolder(of: snes.folders[0]) == snes.folders[0])
+
+    let english = GameCatalog.games(from: files, platform: snes, preferences: GamePreferences(language: "En"))
+    #expect(english.first { $0.title == "Chrono Trigger" }?.releases.count == 1)
+}
+
+@Test func mameAddsWhatFinalBurnNeoLacks() throws {
+    let arcadePlatform = Platform.all.first(where: \.isArcade)
+    let arcade = try #require(arcadePlatform)
+    let candidate = GameCatalog.mame.games.first { $0.value.parent == nil && !$0.value.title.lowercased().contains("bootleg") }?.key
+    let mameOnly = try #require(candidate)
+    let files = [catalogFile("FinalBurn Neo/arcade", "mslug.zip"), catalogFile("MAME/ROMs (non-merged)", mameOnly + ".zip"),
+                 catalogFile("MAME/ROMs (non-merged)", "mslug.zip")]
+    let games = GameCatalog.games(from: files, platform: arcade)
+    #expect(games.count == 2)
+    #expect(games.first { $0.id == "arcade:mslug" }?.releases.map(\.isMAME) == [false])
+    #expect(games.first { $0.id == "arcade:" + mameOnly }?.best.isMAME == true)
+}
+
+@Test func essentialsFollowTheListOrder() throws {
+    let gbaPlatform = Platform.all.first { $0.id == "gba" }
+    let gba = try #require(gbaPlatform)
+    let files = ["Golden Sun (Europe).zip", "Advance Wars (Europe) (En,Fr,De,Es).zip", "Zzz Unknown (USA).zip",
+                 "Pokemon - Version Emeraude (France).zip"].map { catalogFile(gba.folders[0], $0) }
+    let games = GameCatalog.games(from: files, platform: gba, preferences: GamePreferences(language: "Fr"))
+    #expect(GameCatalog.essentials(games, platform: gba).map(\.title) == ["Pokémon: Version Emeraude", "Advance Wars", "Golden Sun"])
+}

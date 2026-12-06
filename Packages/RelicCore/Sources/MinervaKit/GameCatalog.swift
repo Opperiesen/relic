@@ -37,6 +37,15 @@ public struct Release: Sendable, Identifiable, Equatable {
     fileprivate let isClone: Bool
     fileprivate let revision: String
     fileprivate let extraTags: Int
+
+    /// "Terminus" for a fan translation (`[tr fr Terminus]`), "" when the group isn't named; nil for an official release.
+    public var translator: String? {
+        guard let m = files[0].name.firstMatch(of: /\[tr [a-z]{2}(?: ([^\]]+))?\]/) else { return nil }
+        return m.1.map(String.init) ?? ""
+    }
+
+    /// From MAME rather than FinalBurn Neo: only consoles with a recent MAME core run it.
+    public var isMAME: Bool { files[0].folder.hasPrefix("MAME/") }
 }
 
 /// What a beginner sees as one line: every edition of the same game, best one first.
@@ -55,7 +64,10 @@ public enum GameCatalog {
     /// they get in French). Japan-only games stay: they rarely have another edition.
     public static func games(from files: [CatalogFile], platform: Platform,
                              preferences: GamePreferences = .system) -> [Game] {
-        let releases = platform.isArcade ? arcadeReleases(files) : consoleReleases(files)
+        let translationFolders = Set(platform.translations)
+        let regular = files.filter { !translationFolders.contains($0.folder) }
+        let releases = (platform.isArcade ? arcadeReleases(regular) : consoleReleases(regular))
+            + translationReleases(files.filter { translationFolders.contains($0.folder) }, language: preferences.language)
         return Dictionary(grouping: releases, by: \.key)
             .map { key, group in
                 let sorted = group.map(\.release).sorted { rank($0, preferences) < rank($1, preferences) }
@@ -175,6 +187,38 @@ public enum GameCatalog {
             }
     }
 
+    // MARK: - Must-play games
+
+    /// The console's must-play games that are in `games`, in the hand-made list's order
+    /// (essentials.json, scripts/update-essentials.py).
+    public static func essentials(_ games: [Game], platform: Platform) -> [Game] {
+        let byId = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return (essentialTitles[platform.id] ?? []).compactMap { title in
+            byId[platform.isArcade ? "arcade:" + (arcade.games[title]?.parent ?? title) : key(aliases[title] ?? title)]
+        }
+    }
+
+    /// Platform id → No-Intro / Redump titles (zip names for arcade).
+    static let essentialTitles: [String: [String]] = load("essentials", as: [String: [String]].self) ?? [:]
+
+    // MARK: - Fan translations
+
+    /// TOSEC files translated into the user's language ("Chrono Trigger (1995)(Square)(US)[tr fr Terminus].zip"),
+    /// as extra releases of the game they translate. Bad dumps, hacks, trainers and overdumps stay out.
+    /// They rank after an official release in that language (no region), before one in another language.
+    private static func translationReleases(_ files: [CatalogFile], language: String) -> [Keyed] {
+        let tag = "[tr \(language.lowercased())"
+        return files.compactMap { file in
+            guard file.name.contains(tag),
+                  !["[b", "[h", "[t]", "[t ", "[o"].contains(where: file.name.contains) else { return nil }
+            var title = file.name.firstRange(of: " (").map { String(file.name[..<$0.lowerBound]) } ?? file.name
+            title = title.replacing(/\ (Rev \S+|v\d[\d.]*)$/, with: "")
+            let release = Release(files: [file], title: displayTitle(title), regions: [], languages: [language],
+                                  isClone: false, revision: "", extraTags: 1)
+            return Keyed(key: key(aliases[title] ?? title), release: release, bios: nil)
+        }
+    }
+
     /// French → English No-Intro titles of the same game, e.g. "Pokemon - Version Emeraude".
     static let aliases: [String: String] = load("aliases-fr", as: [String: String].self) ?? [:]
 
@@ -199,6 +243,8 @@ public enum GameCatalog {
 
     /// FinalBurn Neo's arcade DAT, reduced by scripts/update-arcade-titles.py.
     static let arcade: ArcadeTitles = load("fbneo-arcade", as: ArcadeTitles.self) ?? ArcadeTitles(games: [:], bios: [])
+    /// MAME's arcade games FinalBurn Neo lacks, same shape (same script).
+    static let mame: ArcadeTitles = load("mame-arcade", as: ArcadeTitles.self) ?? ArcadeTitles(games: [:], bios: [])
 
     static let arcadeRegions = ["World": "World", "Euro": "Europe", "Europe": "Europe", "US": "USA", "USA": "USA",
                                 "Japan": "Japan", "Asia": "Asia", "Korea": "Korea", "Taiwan": "Taiwan", "Hong Kong": "Hong Kong"]
@@ -206,12 +252,13 @@ public enum GameCatalog {
     private static func arcadeReleases(_ files: [CatalogFile]) -> [Keyed] {
         files.compactMap { file in
             let zip = file.name.replacing(/\.zip$/, with: "")
-            guard let entry = arcade.games[zip] else { return nil }
+            let table = file.folder.hasPrefix("MAME/") ? mame : arcade
+            guard let entry = table.games[zip] else { return nil }
             let lower = entry.title.lowercased()
             guard !["bootleg", "hack", "prototype", "input test", "test suite"].contains(where: lower.contains) else { return nil }
             // A clone under another name is a hack or a rename ("Hangly-Man" of "Puck Man"): only regional sets stay.
             // ponytail: so Pac-Man shows as its parent "Puck Man"; add an arcade alias table if that bothers someone.
-            let parent = entry.parent.flatMap { arcade.games[$0] }
+            let parent = entry.parent.flatMap { table.games[$0] ?? arcade.games[$0] }
             if let parent, arcadeTitle(parent.title) != arcadeTitle(entry.title) { return nil }
             // "Street Fighter II: The World Warrior (World 910522)" → region "World".
             let paren = entry.title.firstMatch(of: /\(([^()]+)\)\s*$/).map { String($0.1) } ?? ""
