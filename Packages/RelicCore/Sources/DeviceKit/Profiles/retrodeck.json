@@ -1,0 +1,168 @@
+{
+  "id": "retrodeck",
+  "name": "RetroDECK",
+  "devices": "Steam Deck (SD card)",
+  "markers": [
+    "retrodeck/roms"
+  ],
+  "systems": {
+    "FinalBurn Neo/arcade": {
+      "folder": "retrodeck/roms/fbneo",
+      "transform": "copy"
+    },
+    "MAME/ROMs (non-merged)": {
+      "folder": "retrodeck/roms/mame",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari 2600": {
+      "folder": "retrodeck/roms/atari2600",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari Jaguar (J64)": {
+      "folder": "retrodeck/roms/atarijaguar",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari Lynx (LNX)": {
+      "folder": "retrodeck/roms/atarilynx",
+      "transform": "copy"
+    },
+    "No-Intro/Bandai - WonderSwan": {
+      "folder": "retrodeck/roms/wonderswan",
+      "transform": "copy"
+    },
+    "No-Intro/Bandai - WonderSwan Color": {
+      "folder": "retrodeck/roms/wonderswancolor",
+      "transform": "copy"
+    },
+    "No-Intro/Coleco - ColecoVision": {
+      "folder": "retrodeck/roms/colecovision",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "retrodeck/roms/pcengine",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine SuperGrafx": {
+      "folder": "retrodeck/roms/supergrafx",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Family Computer Disk System (FDS)": {
+      "folder": "retrodeck/roms/fds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "retrodeck/roms/gb",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "retrodeck/roms/gba",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "retrodeck/roms/gbc",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "retrodeck/roms/n64",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo DS (Decrypted)": {
+      "folder": "retrodeck/roms/nds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "retrodeck/roms/nes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Pokemon Mini": {
+      "folder": "retrodeck/roms/pokemini",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "retrodeck/roms/snes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Virtual Boy": {
+      "folder": "retrodeck/roms/virtualboy",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket": {
+      "folder": "retrodeck/roms/ngp",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket Color": {
+      "folder": "retrodeck/roms/ngpc",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - 32X": {
+      "folder": "retrodeck/roms/sega32x",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "retrodeck/roms/gamegear",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "retrodeck/roms/mastersystem",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "retrodeck/roms/megadrive",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - SG-1000": {
+      "folder": "retrodeck/roms/sg-1000",
+      "transform": "copy"
+    },
+    "Redump/NEC - PC Engine CD & TurboGrafx CD": {
+      "folder": "retrodeck/roms/pcenginecd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Nintendo - GameCube - NKit RVZ [zstd-19-128k]": {
+      "folder": "retrodeck/roms/gc",
+      "transform": "unzip"
+    },
+    "Redump/Nintendo - Wii - NKit RVZ [zstd-19-128k]": {
+      "folder": "retrodeck/roms/wii",
+      "transform": "unzip"
+    },
+    "Redump/SNK - Neo Geo CD": {
+      "folder": "retrodeck/roms/neogeocd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "retrodeck/roms/dreamcast",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Mega CD & Sega CD": {
+      "folder": "retrodeck/roms/segacd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Saturn": {
+      "folder": "retrodeck/roms/saturn",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "retrodeck/roms/psx",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation 2": {
+      "folder": "retrodeck/roms/ps2",
+      "transform": "chd"
+    },
+    "Redump/Sony - PlayStation Portable": {
+      "folder": "retrodeck/roms/psp",
+      "transform": "unzip"
+    }
+  },
+  "saves": [
+    "retrodeck/saves"
+  ],
+  "verified": false
+}

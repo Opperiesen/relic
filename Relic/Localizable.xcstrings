@@ -134,9 +134,21 @@
     "%lld files": {
       "localizations": {
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld fichiers"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers"
+                }
+              }
+            }
           }
         }
       }
@@ -627,6 +639,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Copied to your Mac each time the card is plugged in. The last 5 are kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiées sur ton Mac à chaque branchement de la carte. Les 5 dernières sont gardées."
           }
         }
       }
@@ -1687,6 +1709,16 @@
         }
       }
     },
+    "None yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune pour l’instant."
+          }
+        }
+      }
+    },
     "None yet: plug in your console’s SD card.": {
       "localizations": {
         "fr": {
@@ -2087,6 +2119,16 @@
         }
       }
     },
+    "Put these saves back on the card?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre ces sauvegardes sur la carte ?"
+          }
+        }
+      }
+    },
     "Queued": {
       "localizations": {
         "fr": {
@@ -2317,6 +2359,16 @@
         }
       }
     },
+    "Restore": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer"
+          }
+        }
+      }
+    },
     "Resume": {
       "localizations": {
         "fr": {
@@ -2353,6 +2405,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "SHA-1"
+          }
+        }
+      }
+    },
+    "Saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardes"
           }
         }
       }
@@ -2643,6 +2705,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Système de la carte SD"
+          }
+        }
+      }
+    },
+    "The card is full: %@ missing to copy %@. Remove games from the card, or use a bigger one: Relic copies everything again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carte est pleine : il manque %@ pour copier %@. Retire des jeux de la carte, ou passe à une carte plus grande : Relic recopiera tout."
+          }
+        }
+      }
+    },
+    "The saves on the card are replaced. Relic copies them to your Mac first, so you can come back to them.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes de la carte sont remplacées. Relic les copie d’abord sur ton Mac, pour que tu puisses y revenir."
           }
         }
       }

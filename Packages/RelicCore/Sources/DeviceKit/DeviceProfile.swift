@@ -32,6 +32,10 @@ public struct DeviceProfile: Codable, Identifiable, Sendable, Equatable {
     /// Volume name that identifies the device when it has no marker files.
     public var volumeName: String?
     public let systems: [String: System]
+    /// Folders holding save files, relative to the volume root, copied whole to the Mac.
+    public var saves: [String]?
+    /// Save files kept next to the games (".srm"…), looked for in the systems' folders.
+    public var saveExtensions: [String]?
     /// False until someone checked the layout on real hardware.
     public let verified: Bool
 

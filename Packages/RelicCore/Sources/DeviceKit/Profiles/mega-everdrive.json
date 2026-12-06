@@ -1,0 +1,39 @@
+{
+  "id": "mega-everdrive",
+  "name": "Mega EverDrive",
+  "devices": "Mega Drive / Genesis (PRO, X7, X5, X3)",
+  "markers": [
+    "MEGA"
+  ],
+  "systems": {
+    "No-Intro/Sega - 32X": {
+      "folder": "32X",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "GG",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "SMS",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "MD",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - SG-1000": {
+      "folder": "SG1000",
+      "transform": "unzip"
+    },
+    "Redump/Sega - Mega CD & Sega CD": {
+      "folder": "SEGACD",
+      "transform": "unzip"
+    }
+  },
+  "saves": [
+    "MEGA/gamedata",
+    "MEGA/SAVE"
+  ],
+  "verified": false
+}

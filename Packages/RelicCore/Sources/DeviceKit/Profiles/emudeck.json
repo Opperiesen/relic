@@ -70,5 +70,8 @@
       "transform": "unzip"
     }
   },
-  "verified": false
+  "verified": false,
+  "saves": [
+    "Emulation/saves"
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "minui",
-  "name": "MinUI",
-  "devices": "Miyoo, Anbernic, TrimUI…",
+  "name": "MinUI / NextUI",
+  "devices": "Miyoo, Anbernic, TrimUI (NextUI)…",
   "markers": [
     ".system"
   ],
@@ -48,5 +48,8 @@
       "playlist": true
     }
   },
-  "verified": false
+  "verified": false,
+  "saves": [
+    "Saves"
+  ]
 }

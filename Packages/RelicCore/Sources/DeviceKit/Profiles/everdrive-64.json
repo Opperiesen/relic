@@ -1,0 +1,19 @@
+{
+  "id": "everdrive-64",
+  "name": "EverDrive 64",
+  "devices": "Nintendo 64 (X7, X5, PRO)",
+  "markers": [
+    "ED64"
+  ],
+  "systems": {
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "N64",
+      "transform": "unzip"
+    }
+  },
+  "saves": [
+    "ED64/save",
+    "ED64/gamedata"
+  ],
+  "verified": false
+}
