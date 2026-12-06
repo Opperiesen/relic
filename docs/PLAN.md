@@ -284,6 +284,15 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 - Tests : 57 (dont `RELIC_LIVE=1 swift test --filter liveMirror`, qui télécharge un vrai jeu Game Gear depuis IA, vérifie son md5 et le reconditionne)
 - Limites : un téléchargement HTTP mis en pause repart de zéro ; un jeu absent de Minerva n'apparaît pas (le catalogue reste celui de Minerva, IA ne sert que de copie) ; la bascule n'est pas testée de bout en bout dans l'app (pas de test d'interface)
 
+**Résultats J14 (6 déc. 2026)** — J14 fait :
+- **Traductions de fans** : l'archive romhacking.net n'est pas exploitable (IA : accès refusé ; Minerva : un seul zip de 12,5 Go). Source retenue : les ROMs déjà traduites de TOSEC sur Minerva (`[tr fr Groupe]`), 17 consoles (`Platform.translations`). En français : NES 374, SNES 161, GB 75, Mega Drive 70, Master System 40, PC Engine 23, Game Gear 10, NGPC 3 ; aucune pour la GBA (pas de Mother 3 FR). Seules les traductions dans la langue de l'utilisateur sont gardées (sans mauvais dumps, hacks, trainers) ; elles deviennent une édition du jeu, après une édition officielle dans cette langue mais avant une édition dans une autre langue. Elles se rangent avec les jeux de la console (Mac et appareils : `Platform.systemFolder`). Fiche : « Français · traduction de fans par Terminus »
+- **Fiches** (`GameInfoSource`) : libretro-database, sans compte ni clé : année, genre, développeur, éditeur pour les consoles à cartouches ; résumé (en anglais) pour PlayStation, PS2 et PSP ; rien pour les autres consoles à disques. Rapprochement par nom No-Intro / Redump (ponctuation et « Disc 1 of 3 » ignorés), puis par titre seul. Couverture mesurée : GBA 91 %, GB 81 %, GBC 70 % des jeux. Cache 30 jours. Captures : `Named_Titles` et `Named_Snaps` de libretro-thumbnails. Résumé ScreenScraper reporté (identifiant développeur à demander)
+- **Incontournables** : `essentials.json`, 727 jeux sur 36 consoles (30 pour les grandes), écrits à la main (`scripts/essentials-draft.json`) puis ramenés aux titres exacts de Minerva par `scripts/update-essentials.py` ; `GameCatalog.essentials(_:platform:)` les rend dans l'ordre de la liste
+- **MAME** : `MAME/ROMs (non-merged)` complète FinalBurn Neo dans Arcade, seulement pour les jeux absents de FBNeo (9 537 titres tirés de la liste MAME 2016 de libretro, `mame-arcade.json`). `Release.isMAME` les signale ; les profils sans dossier MAME les bloquent (« pas de dossier pour ce système »), le masquage par console viendra avec l'interface (J15). Dossier local « MAME »
+- Fiche de jeu (interface actuelle) : année · genre · éditeur, résumé, captures ; l'interface complète arrive en J15
+- Tests : 63 (+ `RELIC_LIVE=1 swift test --filter liveGameInfo`)
+- Limites : les jeux MAME ajoutés après 2016 n'ont pas de titre et restent cachés ; le catalogue d'une console charge aussi son dossier TOSEC (une page de plus, en cache une semaine)
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation

@@ -79,12 +79,27 @@ struct GameView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(game.title).font(.largeTitle.bold()).textSelection(.enabled)
-                        Text([platform.name, game.best.size?.formatted(.byteCount(style: .file))].compactMap(\.self)
-                            .joined(separator: " · "))
+                        let info = model.info(for: game)
+                        Text([platform.name, info?.year, info?.genre, info?.publisher, game.best.size?.formatted(.byteCount(style: .file))]
+                            .compactMap(\.self).joined(separator: " · "))
                             .foregroundStyle(.secondary)
+                        if let summary = info?.summary {
+                            Text(summary).lineLimit(3).textSelection(.enabled)
+                        }
                     }
 
                     MainAction(game: game, release: game.best)
+
+                    HStack(spacing: 12) {
+                        ForEach(GameCatalog.screenshotURLs(for: game, on: platform), id: \.self) { url in
+                            AsyncImage(url: url) { image in
+                                image.resizable().interpolation(.none).scaledToFit()
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            } placeholder: { EmptyView() }
+                            .frame(maxWidth: 260)
+                        }
+                    }
+                    .accessibilityHidden(true)
 
                     if let bios = game.bios, !UserDefaults.standard.bool(forKey: "downloadBIOS") {
                         Label("This game also needs the \(bios).zip BIOS file. Relic can add it for you: Settings › Games.",
@@ -135,8 +150,14 @@ struct GameView: View {
         .navigationTitle(game.title)
     }
 
-    /// "France · French" or "USA, Europe · English".
+    /// "France · French", "USA, Europe · English" or "French · fan translation by Terminus".
     private func describe(_ release: Release) -> String {
+        if let translator = release.translator {
+            let language = release.languages.compactMap { Locale.current.localizedString(forLanguageCode: $0.lowercased()) }
+                .joined(separator: ", ")
+            let credit = translator.isEmpty ? String(localized: "fan translation") : String(localized: "fan translation by \(translator)")
+            return [language, credit].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
         let regions = release.regions.map(regionName).joined(separator: ", ")
         let languages = release.languages.compactMap { Locale.current.localizedString(forLanguageCode: $0.lowercased()) }
             .joined(separator: ", ")

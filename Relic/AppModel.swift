@@ -70,6 +70,11 @@ final class AppModel {
 
     /// The console page: one entry per game, best release first (see GameCatalog).
     private(set) var games: [Game] = []
+    /// Year, genre, publisher… of the current console's games (libretro-database).
+    private(set) var gameInfo: [String: GameInfo] = [:]
+    private let infoSource = GameInfoSource(cacheDirectory: URL.cachesDirectory.appending(path: "Relic/info"))
+
+    func info(for game: Game) -> GameInfo? { GameInfoSource.info(for: game, in: gameInfo) }
     var gameSearch = ""
     var gamePath: [Game.ID] = []
     /// Language and regions picked in the assistant, else the system's.
@@ -175,12 +180,15 @@ final class AppModel {
         gamePath = []
         await run(String(localized: "Loading \(platform.name)…")) {
             var files: [CatalogFile] = []
-            for folder in platform.folders {
+            for folder in platform.folders + platform.translations {
                 try await self.indexer.refresh(folder)
                 files += try self.store.files(in: folder)
             }
             guard self.platform == platform else { return }
             self.games = GameCatalog.games(from: files, platform: platform, preferences: self.preferences)
+            self.gameInfo = [:]
+            let info = await self.infoSource.table(for: platform)
+            if self.platform == platform { self.gameInfo = info }
         }
     }
 

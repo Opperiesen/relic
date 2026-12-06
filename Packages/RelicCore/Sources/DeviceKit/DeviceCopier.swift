@@ -52,9 +52,15 @@ public enum DeviceCopier {
             .first { FileManager.default.isExecutableFile(atPath: $0.path) }
     }
 
+    /// Where the profile puts that file: its folder's entry, else its console's (a fan translation from TOSEC
+    /// goes where the console's No-Intro games go).
+    public static func system(for file: CatalogFile, in profile: DeviceProfile) -> DeviceProfile.System? {
+        profile.systems[file.folder] ?? profile.systems[Platform.systemFolder(of: file.folder)]
+    }
+
     /// Why that file can't be copied with this profile, or nil when it can.
     public static func blocker(for file: CatalogFile, profile: DeviceProfile) -> DeviceError? {
-        guard let system = profile.systems[file.folder] else { return .noSystem(file.folder) }
+        guard let system = system(for: file, in: profile) else { return .noSystem(file.folder) }
         if let reason = system.unsupported { return .unsupported(reason) }
         if system.transform == .chd, chdman == nil { return .chdmanMissing }
         return nil
@@ -66,7 +72,7 @@ public enum DeviceCopier {
     public static func copy(_ file: CatalogFile, from source: URL, to volume: URL, profile: DeviceProfile,
                             manifest: inout DeviceManifest) throws -> [String] {
         if let blocker = blocker(for: file, profile: profile) { throw blocker }
-        let system = profile.systems[file.folder]!
+        let system = system(for: file, in: profile)!
         var folder = system.folder
         if system.numbered == true { folder = nextNumberedFolder(in: volume.appending(path: system.folder), base: system.folder) }
         let target = folder.isEmpty ? volume : volume.appending(path: folder)

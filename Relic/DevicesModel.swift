@@ -104,7 +104,7 @@ final class DevicesModel {
     }
 
     func destination(of file: CatalogFile, on device: Device) -> String {
-        guard let system = profile(of: device)?.systems[file.folder] else { return "" }
+        guard let profile = profile(of: device), let system = DeviceCopier.system(for: file, in: profile) else { return "" }
         return system.folder.isEmpty ? "/" : system.folder + "/"
     }
 
