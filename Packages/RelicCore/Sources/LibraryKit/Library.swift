@@ -78,6 +78,15 @@ public enum FileHasher {
                       sha1: sha.finalize().map { String(format: "%02x", $0) }.joined())
     }
 
+    /// MD5, lowercase hex: what Internet Archive lists for each file.
+    public static func md5(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var md5 = Insecure.MD5()
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty { md5.update(data: chunk) }
+        return md5.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
     /// True when the file's hashes equal Minerva's.
     public static func verify(_ url: URL, against rom: RomPage) throws -> Bool {
         let h = try hashes(of: url)

@@ -461,6 +461,16 @@
         }
       }
     },
+    "Choose the folder that holds your games. Relic copies the ones it recognises.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis le dossier qui contient tes jeux. Relic copie ceux qu’il reconnaît."
+          }
+        }
+      }
+    },
     "Choose…": {
       "localizations": {
         "fr": {
@@ -927,6 +937,16 @@
         }
       }
     },
+    "Import Games…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des jeux…"
+          }
+        }
+      }
+    },
     "In my collection": {
       "localizations": {
         "fr": {
@@ -1147,6 +1167,16 @@
         }
       }
     },
+    "Looking for games in %@…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de jeux dans %@…"
+          }
+        }
+      }
+    },
     "Minerva": {
       "localizations": {
         "fr": {
@@ -1343,6 +1373,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune sélection"
+          }
+        }
+      }
+    },
+    "No source has this game right now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune source ne propose ce jeu pour l’instant."
           }
         }
       }

@@ -1,0 +1,153 @@
+{
+ "No-Intro/Atari - Atari 2600": [
+  "No-Intro_AA2600",
+  "kid-vid-voice-module-usa-audio-tapes_202602",
+  "nointro.atari-2600"
+ ],
+ "No-Intro/Atari - Atari Jaguar (J64)": [
+  "No-Intro_AAJ-J",
+  "ef_atari_jaguar_no-intro_2023-10-13",
+  "No-Intro_AAJ-R"
+ ],
+ "No-Intro/Atari - Atari Lynx (LNX)": [
+  "No-Intro_AAL-LYX",
+  "No-Intro_AAL-L"
+ ],
+ "No-Intro/Bandai - WonderSwan": [
+  "No-Intro_BW",
+  "nointro.ws",
+  "ef_bandai_wonderswan_no-intro_2024-04-08"
+ ],
+ "No-Intro/Bandai - WonderSwan Color": [
+  "ef_bandai_wonderswan_color_no-intro_2024-04-08",
+  "nointro.wsc",
+  "No-Intro_BWC"
+ ],
+ "No-Intro/Coleco - ColecoVision": [
+  "ef_coleco_no-intro_2024-03-17",
+  "No-Intro_CC"
+ ],
+ "No-Intro/NEC - PC Engine - TurboGrafx-16": [
+  "nointro.tg-16",
+  "20260819_20260819_1117"
+ ],
+ "No-Intro/Nintendo - Family Computer Disk System (FDS)": [
+  "ef_nintendo_fds_no-intro_2024-03-02",
+  "ef_nintendo_qd_no-intro_2024-03-02"
+ ],
+ "No-Intro/Nintendo - Game Boy": [
+  "No-Intro_GB"
+ ],
+ "No-Intro/Nintendo - Game Boy Advance": [
+  "ef_gba_no-intro_2024-02-21",
+  "No-Intro_GBA"
+ ],
+ "No-Intro/Nintendo - Game Boy Color": [
+  "No-Intro_GBC"
+ ],
+ "No-Intro/Nintendo - Nintendo 64 (BigEndian)": [
+  "ef_nintendo_64_no-intro_2024-02-10",
+  "no-intro-nintendo-nintendo-64-bigendian-RAR"
+ ],
+ "No-Intro/Nintendo - Nintendo DS (Decrypted)": [
+  "nintendo-ds-roms-bios",
+  "DS-No-Intro-2024-Myrient",
+  "ni-n-ds-dec_202401"
+ ],
+ "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": [
+  "ef_nintendo_entertainment_-system_-no-intro_2024-04-23",
+  "No-Intro_NES",
+  "no-intro-nintendo-nintendo-entertainment-system-headered-RAR"
+ ],
+ "No-Intro/Nintendo - Pokemon Mini": [
+  "pokemon-mini-myrient"
+ ],
+ "No-Intro/Nintendo - Super Nintendo Entertainment System": [
+  "ef_nintendo_snes_no-intro_2024-04-20",
+  "No-Intro_Super_Nintendo_SNES",
+  "no-intro-nintendo-super-nintendo-entertainment-system-RAR"
+ ],
+ "No-Intro/Nintendo - Virtual Boy": [
+  "virtual-boy-myrient",
+  "ni-n-vb"
+ ],
+ "No-Intro/SNK - NeoGeo Pocket": [
+  "ef_snk_neogeo_Pocket_neogeo_pocket_color_no-intro_2024"
+ ],
+ "No-Intro/SNK - NeoGeo Pocket Color": [
+  "ef_snk_neogeo_Pocket_neogeo_pocket_color_no-intro_2024"
+ ],
+ "No-Intro/Sega - 32X": [
+  "no-intro-sega-32x-complete-rompack-clone-zone.org",
+  "ef_sega_32x_ni_20231229",
+  "nointro.32x"
+ ],
+ "No-Intro/Sega - Game Gear": [
+  "no-intro-sega-game-gear-complete-rompack-clone-zone.org",
+  "nointro.gg",
+  "ni-se-gg"
+ ],
+ "No-Intro/Sega - Master System - Mark III": [
+  "no-intro-sega-master-system-mark-iii-complete-rompack-clone-zone.org",
+  "ef_sms_No-Intro_2024-03-08",
+  "nointro.ms-mkiii"
+ ],
+ "No-Intro/Sega - Mega Drive - Genesis": [
+  "ef_mega_genesis_no-intro_2024-04-21",
+  "nointro.md",
+  "no-intro-sega-mega-drive-genesis-roms"
+ ],
+ "No-Intro/Sega - SG-1000": [
+  "no-intro-sega-sg-1000-sc-3000-complete-rompack-clone-zone.org",
+  "ef_sg-1000_No-Intro",
+  "ni-se-sg1000"
+ ],
+ "Redump/NEC - PC Engine CD & TurboGrafx CD": [
+  "REDUMP_NEC_-_PC_Engine_CD_and_TurboGrafx_CD",
+  "nec-pc-engine-cd-turbografx-cd-redump",
+  "noaen-redump-nec-pc-engine-cd-turbografx-cd"
+ ],
+ "Redump/Nintendo - GameCube - NKit RVZ [zstd-19-128k]": [
+  "GameCube-Redump-2024-Individual-Games-Part1",
+  "game-cube_202603",
+  "GameCube-Redump-2024-Individual-Games-Part2"
+ ],
+ "Redump/Nintendo - Wii - NKit RVZ [zstd-19-128k]": [
+  "Wii-Redump-2024-Individual-Games-Part1",
+  "Wii-Redump-2024-Individual-Games-Part4",
+  "Wii-Redump-2024-Individual-Games-Part3"
+ ],
+ "Redump/SNK - Neo Geo CD": [
+  "snk-neo-geo-cd-redump",
+  "noaen-redump-snk-neo-geo-cd"
+ ],
+ "Redump/Sega - Dreamcast": [
+  "efsegadreamcastredump_1487",
+  "sega-dreamcast-redump",
+  "rd-se-dc"
+ ],
+ "Redump/Sega - Mega CD & Sega CD": [
+  "redump-sega-mega-cd-sega-cd-complete-rompack-clone-zone.org",
+  "sega-mega-cd-sega-cd-redump",
+  "ef_sega_segacd_megacd_redump_543"
+ ],
+ "Redump/Sega - Saturn": [
+  "ef_sega_stturn_redump_2374",
+  "sega-saturn-redump",
+  "rd-se-sat"
+ ],
+ "Redump/Sony - PlayStation": [
+  "redump-sony-playstation-pal",
+  "RedumpSonyPlayStationAmerica20160617"
+ ],
+ "Redump/Sony - PlayStation 2": [
+  "httpsarchive.orgdetailsps2japanredump4",
+  "ps2japanredump2",
+  "ps2japanredump3"
+ ],
+ "Redump/Sony - PlayStation Portable": [
+  "playstation-portable-redump-part2",
+  "playstation-portable-redump",
+  "ef_sony_psp_part_3of3"
+ ]
+}

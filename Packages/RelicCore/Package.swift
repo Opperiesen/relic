@@ -26,8 +26,8 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
 
-        .target(name: "LibraryKit", dependencies: ["MinervaKit"]),
-        .testTarget(name: "LibraryKitTests", dependencies: ["LibraryKit"]),
+        .target(name: "LibraryKit", dependencies: ["MinervaKit", "ZIPFoundation"]),
+        .testTarget(name: "LibraryKitTests", dependencies: ["LibraryKit", "ZIPFoundation"]),
         .target(
             name: "DeviceKit",
             dependencies: ["MinervaKit", "ZIPFoundation"],

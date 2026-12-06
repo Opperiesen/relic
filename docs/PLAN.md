@@ -275,6 +275,15 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 | J17 — Appareils carte SD | Tous les profils carte SD, détection, carte pleine, sauvegardes (5 versions) | 4 j |
 | J18 — Réseau et Mac | SFTP, SMB, Bonjour, ajout manuel, copie au retour en ligne, OpenEmu/RetroArch | 5 j |
 
+**Résultats J13 (6 déc. 2026)** — J13 fait :
+- **Sources HTTP** : Myrient a fermé le 31 mars 2026 ; Minerva, son successeur, ne distribue qu'en torrent ; aucun site de téléchargement direct ne l'a remplacé. La source HTTP est donc Internet Archive seul (`ArchiveSource`) : API `/metadata/<item>` (nom, taille, md5 de chaque fichier), liste mise en cache 7 jours, téléchargement `https://archive.org/download/<item>/<fichier>`
+- **Items par console** : `archive-items.json`, généré par `scripts/update-archive-items.py`, qui compare chaque item IA à la vraie liste Minerva de la console et garde les 3 meilleurs. Couverture : 54 385 fichiers Minerva sur 77 701 (70 %) ; 95 à 100 % pour la plupart des consoles, mais PlayStation 39 %, PS2 13 % (seuls des items japonais), Wii 50 %, Virtual Boy 43 %, SuperGrafx 0 %. À relancer de temps en temps
+- **Rapprochement par nom, pas par empreinte** : IA reconditionne souvent en `.7z`, dont l'empreinte diffère du `.zip` Minerva ; les noms No-Intro / Redump, eux, sont canoniques. Une copie n'est retenue que si Relic sait la remettre au format du catalogue (même format, ou `.7z`/`.rar` pour un `.zip`)
+- **Bascule** : torrent Minerva d'abord ; sans octet reçu ni pair pendant 30 s (ou torrent en erreur), ou si Minerva ne répond pas, téléchargement HTTP de la copie IA. Contrôle md5 IA, puis `Repack` remet le fichier sous le nom et le format du catalogue (`.7z` → `.zip` via le `tar` de macOS). Ensuite tout se passe comme pour un fichier Minerva (bibliothèque, copie sur la console). Pas de partage pour ces fichiers
+- **Import local** : Fichier › Importer des jeux… : parcourt un dossier (sous-dossiers compris), reconnaît les jeux par leur nom quel que soit le format (`.gba`, `.7z`, `.zip`…), les copie dans les dossiers de jeux au format du catalogue ; ceux déjà présents sont laissés
+- Tests : 57 (dont `RELIC_LIVE=1 swift test --filter liveMirror`, qui télécharge un vrai jeu Game Gear depuis IA, vérifie son md5 et le reconditionne)
+- Limites : un téléchargement HTTP mis en pause repart de zéro ; un jeu absent de Minerva n'apparaît pas (le catalogue reste celui de Minerva, IA ne sert que de copie) ; la bascule n'est pas testée de bout en bout dans l'app (pas de test d'interface)
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation
