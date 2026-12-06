@@ -49,6 +49,17 @@ static lt::torrent_handle find(rt_session *s, const char *torrent_id) {
     return s->ses.find_torrent(hash);
 }
 
+// Minerva's folder torrents are far bigger than libtorrent's defaults allow (10 MB, 2M pieces):
+// Redump PlayStation 2 alone is 24 MB.
+// ponytail: fixed ceiling, raise it if Minerva ships a torrent over 256 MB.
+static lt::load_torrent_limits torrent_limits() {
+    lt::load_torrent_limits limits;
+    limits.max_buffer_size = 256 * 1024 * 1024;
+    limits.max_pieces = 0x2000000;
+    limits.max_decode_tokens = 30000000;
+    return limits;
+}
+
 static void apply_interfaces(lt::settings_pack &pack, const char *listen, const char *outgoing) {
     pack.set_str(lt::settings_pack::listen_interfaces, (listen && *listen) ? listen : "0.0.0.0:6881,[::]:6881");
     pack.set_str(lt::settings_pack::outgoing_interfaces, (outgoing && *outgoing) ? outgoing : "");
@@ -68,7 +79,7 @@ rt_session *rt_session_create(const char *resume_dir, const char *listen, const 
                 std::ifstream in(entry.path(), std::ios::binary);
                 std::vector<char> buf((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
                 lt::error_code ec;
-                auto atp = lt::read_resume_data(buf, ec);
+                auto atp = lt::read_resume_data(buf, ec, torrent_limits());
                 if (!ec) s->ses.async_add_torrent(std::move(atp));
             }
         }
@@ -100,7 +111,7 @@ void rt_set_rate_limits(rt_session *session, int download, int upload) {
 
 int rt_file_index(const char *torrent_path, const char *relative_path, char *error, size_t error_len) {
     try {
-        auto const atp = lt::load_torrent_file(torrent_path);
+        auto const atp = lt::load_torrent_file(torrent_path, torrent_limits());
         auto const &files = atp.ti->layout();
         std::string const suffix = std::string("/") + relative_path;
         for (auto const i : files.file_range()) {
@@ -119,7 +130,7 @@ int rt_file_index(const char *torrent_path, const char *relative_path, char *err
 int rt_want_file(rt_session *session, const char *torrent_path, int file_index, const char *dest_path,
                  char *id_out, char *error, size_t error_len) {
     try {
-        lt::add_torrent_params atp = lt::load_torrent_file(torrent_path);
+        lt::add_torrent_params atp = lt::load_torrent_file(torrent_path, torrent_limits());
         int const count = atp.ti->layout().num_files();
         if (file_index < 0 || file_index >= count) {
             set_error(error, error_len, "file index out of range");
