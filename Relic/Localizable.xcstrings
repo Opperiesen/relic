@@ -713,6 +713,16 @@
         }
       }
     },
+    "Converting this disc failed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversion de ce disque a échoué."
+          }
+        }
+      }
+    },
     "Copied to your Mac each time the card is plugged in. The last 5 are kept.": {
       "localizations": {
         "fr": {
@@ -2939,6 +2949,16 @@
         }
       }
     },
+    "The card is full: %@ missing.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carte est pleine : il manque %@."
+          }
+        }
+      }
+    },
     "The saves on the card are replaced. Relic copies them to your Mac first, so you can come back to them.": {
       "localizations": {
         "fr": {
@@ -2955,6 +2975,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puis la région"
+          }
+        }
+      }
+    },
+    "This console doesn’t play %@ games.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette console ne lance pas les jeux %@."
+          }
+        }
+      }
+    },
+    "This copy of Relic can’t convert discs: reinstall Relic.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette copie de Relic ne peut pas convertir les disques : réinstalle Relic."
+          }
+        }
+      }
+    },
+    "This disc image has nothing Relic can convert.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette image disque ne contient rien que Relic sache convertir."
           }
         }
       }
