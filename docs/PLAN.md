@@ -307,6 +307,13 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 - Vérifié dans l'app (build de dev) : accueil, recherche « pokemno emerad » → Pokémon Émeraude, fiche avec captures, grille GBA, Mes consoles vide, Téléchargements vide, Réglages ; interface en français
 - Écarts : dossier des jeux par défaut inchangé (`~/Games/Relic`, pour ne pas perdre les jeux déjà téléchargés) ; le résumé des fiches reste en anglais (PlayStation, PS2, PSP)
 
+**Résultats J16 (6 déc. 2026)** — J16 fait :
+- **chdman dans l'app** : `scripts/embed-chdman.sh` (phase de build) copie le `chdman` de Homebrew (`rom-tools`, MAME 0.289, GPL-2.0) dans `Contents/Helpers`, ses bibliothèques (SDL3, zstd, FLAC, ogg, utf8proc) dans `Contents/Frameworks` avec des chemins réécrits, la licence dans `Contents/Resources/chdman-COPYING.txt`, et signe chaque fichier. +4,4 Mo. Ne refait rien si c'est déjà à jour (sinon le sceau de l'app casse en build incrémental). Sans `rom-tools` : avertissement en Debug, erreur en Release. `rom-tools` ajouté aux workflows CI et release. `DeviceCopier.chdman` prend la copie de l'app d'abord
+- **Entrées converties** : CUE, GDI (nouveau) et ISO → CHD ; multi-disques : un `.m3u` par jeu, disques dans l'ordre (déjà là, maintenant testé avec de vraies conversions)
+- **RVZ** : rien à convertir, les dossiers GameCube et Wii de Minerva sont déjà en RVZ (zippé) ; la transformation « unzip » suffit, `dolphin-tool` n'est pas embarqué
+- Tests : 65, dont 2 vraies conversions avec `chdman` (deux disques + `.m3u`, image GDI) ; conversion vérifiée aussi avec le `chdman` de l'app (bibliothèques chargées depuis l'app, aucune depuis Homebrew) ; builds Debug, incrémental et Release signés et vérifiés (`codesign --verify --deep --strict`)
+- Reste : GDEMU (Dreamcast en GDI/CDI natif) toujours non pris en charge ; les profils GameCube, Wii, Mega-CD, PC Engine CD, Neo Geo CD viennent avec J17
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation

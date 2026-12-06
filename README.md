@@ -31,17 +31,20 @@ xattr -dr com.apple.quarantine /Applications/Relic.app
 ## Build
 
 ```bash
-brew install xcodegen cmake ninja boost openssl@3
+brew install xcodegen cmake ninja boost openssl@3 rom-tools
 ./scripts/build-libtorrent.sh   # once, ~5 min: builds Packages/RelicCore/Vendor/RelicTorrent.xcframework
 xcodegen generate
 open Relic.xcodeproj
 ```
+
+Each build puts `chdman` (from `rom-tools`, MAME's CHD tool, GPL-2.0, source at https://github.com/mamedev/mame) inside the app, with its license, so converting discs needs nothing installed (`scripts/embed-chdman.sh`).
 
 Core logic lives in `Packages/RelicCore` and is tested with:
 
 ```bash
 swift test --package-path Packages/RelicCore
 RELIC_NETWORK_TESTS=1 swift test --package-path Packages/RelicCore   # also downloads a real 3 MB file from the swarm
+RELIC_LIVE=1 swift test --package-path Packages/RelicCore            # Internet Archive mirror and libretro game sheets
 ```
 
 ## Release
