@@ -25,7 +25,10 @@ struct MyConsolesView: View {
                             .fixedSize()
                         }
                         ConsoleCard(device: device)
-                        ConsoleGames(device: device)
+                        HStack(alignment: .top, spacing: 28) {
+                            ConsoleGames(device: device).frame(maxWidth: .infinity)
+                            Saves(device: device).frame(width: 280)
+                        }
                     }
                     .padding(28)
                     .frame(maxWidth: 900, alignment: .leading)
@@ -93,6 +96,13 @@ private struct ConsoleCard: View {
                 }
                 .labelStyle(.iconOnly).menuStyle(.borderlessButton).fixedSize()
             }
+            if let full = devices.cardFull[device.id] {
+                Label(full, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.red.opacity(0.1), in: .rect(cornerRadius: 12))
+            }
             HStack(spacing: 12) {
                 Stat(value: states.count { $0 == .onDevice }, label: "games on it")
                 Stat(value: toCopy, label: "to copy", tint: toCopy > 0 ? .orange : nil)
@@ -115,6 +125,50 @@ private struct ConsoleCard: View {
         }
         .padding(24)
         .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 18))
+    }
+}
+
+/// Copies of the console's saves on the Mac: taken each time its card is plugged in, five kept.
+private struct Saves: View {
+    @Environment(AppModel.self) private var model
+    let device: DevicesModel.Device
+    @State private var restoring: SaveBackup.Snapshot?
+
+    var body: some View {
+        let devices = model.devices
+        let snapshots = devices.saves[device.id] ?? []
+        let plugged = devices.mounted[device.id] != nil
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Saves").font(.title3.bold())
+            Text("Copied to your Mac each time the card is plugged in. The last 5 are kept.")
+                .font(.callout).foregroundStyle(.secondary)
+            if snapshots.isEmpty {
+                Text("None yet.").foregroundStyle(.secondary)
+            }
+            ForEach(snapshots) { snapshot in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(snapshot.date.formatted(date: .abbreviated, time: .shortened)).font(.callout.weight(.semibold))
+                        Text("\(snapshot.files) files").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Restore") { restoring = snapshot }.disabled(!plugged)
+                }
+                .padding(.vertical, 4)
+                Divider()
+            }
+            if !snapshots.isEmpty {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([devices.saveFolder(of: device)]) }
+                    .buttonStyle(.link)
+            }
+        }
+        .task(id: device.id) { devices.loadSaves(device) }
+        .confirmationDialog("Put these saves back on the card?", isPresented: Binding(get: { restoring != nil }, set: { if !$0 { restoring = nil } }),
+                            presenting: restoring) { snapshot in
+            Button("Restore") { Task { await devices.restore(snapshot, on: device) } }
+        } message: { _ in
+            Text("The saves on the card are replaced. Relic copies them to your Mac first, so you can come back to them.")
+        }
     }
 }
 

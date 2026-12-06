@@ -58,5 +58,8 @@
       "playlist": true
     }
   },
-  "verified": false
+  "verified": false,
+  "saves": [
+    "saves"
+  ]
 }

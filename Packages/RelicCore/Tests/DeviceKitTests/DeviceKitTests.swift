@@ -19,10 +19,47 @@ private let gba = "No-Intro/Nintendo - Game Boy Advance"
 private let onion = DeviceProfile.builtIn.first { $0.id == "onion" }!
 
 @Test func everyBuiltInProfileLoads() {
-    #expect(DeviceProfile.builtIn.count == 10)
+    #expect(DeviceProfile.builtIn.count == 17)
     #expect(DeviceProfile.builtIn.allSatisfy { !$0.systems.isEmpty })
-    // Keys are Minerva folder paths.
-    #expect(DeviceProfile.builtIn.allSatisfy { $0.systems.keys.allSatisfy { $0.hasPrefix("No-Intro/") || $0.hasPrefix("Redump/") || $0.hasPrefix("FinalBurn Neo/") } })
+    // Keys are the Minerva folders of a console Relic knows.
+    let known = Set(Platform.all.flatMap(\.folders))
+    for profile in DeviceProfile.builtIn {
+        let unknown = profile.systems.keys.filter { !known.contains($0) }
+        #expect(unknown.isEmpty, "\(profile.id): \(unknown)")
+    }
+}
+
+@Test func detectsTheNewFirmwares() throws {
+    for (marker, id) in [("MUOS", "muos"), ("ED64", "everdrive-64"), ("MEGA", "mega-everdrive"), ("retrodeck/roms", "retrodeck"),
+                         ("ROMs/systems.txt", "es-de"), ("roms/sgfx", "rocknix")] {
+        let volume = try tempDir()
+        defer { try? FileManager.default.removeItem(at: volume) }
+        if marker.hasSuffix(".txt") {
+            try FileManager.default.createDirectory(at: volume.appending(path: "ROMs"), withIntermediateDirectories: true)
+            try Data().write(to: volume.appending(path: marker))
+        } else {
+            try FileManager.default.createDirectory(at: volume.appending(path: marker), withIntermediateDirectories: true)
+        }
+        #expect(DeviceProfile.detect(volume: volume)?.id == id, "\(marker)")
+    }
+    // Any card with a "roms" folder (a phone's, a 3DS's) is not a console card.
+    let phone = try tempDir()
+    defer { try? FileManager.default.removeItem(at: phone) }
+    try FileManager.default.createDirectory(at: phone.appending(path: "roms/gba"), withIntermediateDirectories: true)
+    #expect(DeviceProfile.detect(volume: phone) == nil)
+    // A muOS card's ROMS folder is "roms" on a case-insensitive card: still muOS.
+    let muos = try tempDir()
+    defer { try? FileManager.default.removeItem(at: muos) }
+    for path in ["MUOS", "ROMS/GBA"] { try FileManager.default.createDirectory(at: muos.appending(path: path), withIntermediateDirectories: true) }
+    #expect(DeviceProfile.detect(volume: muos)?.id == "muos")
+    // A Batocera card has a roms folder too: Batocera wins.
+    let batocera = try tempDir()
+    defer { try? FileManager.default.removeItem(at: batocera) }
+    for path in ["roms", "bios", "system"] {
+        try FileManager.default.createDirectory(at: batocera.appending(path: path), withIntermediateDirectories: true)
+    }
+    try Data().write(to: batocera.appending(path: "system/batocera.conf"))
+    #expect(DeviceProfile.detect(volume: batocera)?.id == "batocera")
 }
 
 @Test func detectsProfileByMarkers() throws {
@@ -144,4 +181,84 @@ func gdiImagesConvertToo() throws {
     let created = try DeviceCopier.copy(catalogFile(dc, "Demo Racer (Europe).zip"), from: try cdZip("Demo Racer (Europe)", in: dir, sheet: "gdi"),
                                         to: dir.appending(path: "card"), profile: batocera, manifest: &manifest)
     #expect(created.contains { $0.hasSuffix("Demo Racer (Europe).chd") })
+}
+
+@Test func savesAreCopiedWhenTheyChangeAndOnlyFiveKept() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let volume = dir.appending(path: "card"), root = dir.appending(path: "backups")
+    var profile = onion
+    profile.saves = ["Saves/CurrentProfile/saves"]
+    profile.saveExtensions = [".srm"]
+    let saves = volume.appending(path: "Saves/CurrentProfile/saves/gpSP")
+    try FileManager.default.createDirectory(at: saves, withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(at: volume.appending(path: "Roms/GBA"), withIntermediateDirectories: true)
+    try Data("1".utf8).write(to: saves.appending(path: "Golden Sun.sav"))
+    try Data("srm".utf8).write(to: volume.appending(path: "Roms/GBA/Golden Sun.srm"))
+    try Data("rom".utf8).write(to: volume.appending(path: "Roms/GBA/Golden Sun.zip"))
+
+    #expect(SaveBackup.saveFiles(on: volume, profile: profile) ==
+            ["Roms/GBA/Golden Sun.srm", "Saves/CurrentProfile/saves/gpSP/Golden Sun.sav"])
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+    #expect(try SaveBackup.snapshot(volume: volume, profile: profile, into: root, now: start) != nil)
+    // Nothing changed: no new copy.
+    #expect(try SaveBackup.snapshot(volume: volume, profile: profile, into: root, now: start + 60) == nil)
+    for i in 1...6 {
+        try Data("\(i)\(i)".utf8).write(to: saves.appending(path: "Golden Sun.sav"))
+        try SaveBackup.snapshot(volume: volume, profile: profile, into: root, now: start + Double(i) * 120)
+    }
+    let kept = SaveBackup.snapshots(in: root)
+    #expect(kept.count == 5)
+    #expect(kept[0].files == 2)
+
+    // Restoring an older copy puts its save back on the card.
+    try SaveBackup.restore(kept[4], to: volume)
+    #expect(try String(contentsOf: saves.appending(path: "Golden Sun.sav"), encoding: .utf8) == "22")
+}
+
+@Test func spaceNeededCountsWhatAZipUnpacksTo() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let work = dir.appending(path: "w")
+    try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+    try Data(repeating: 0, count: 5_000_000).write(to: work.appending(path: "big.iso"))
+    let zip = dir.appending(path: "game.zip")
+    try FileManager.default.zipItem(at: work, to: zip, shouldKeepParent: false, compressionMethod: .deflate)
+    #expect(DeviceCopier.spaceNeeded(for: zip, transform: .unzip) == 5_000_000 + 1_048_576)
+    #expect(DeviceCopier.spaceNeeded(for: zip, transform: .copy) < 1_100_000 + 1_048_576)
+    #expect(DeviceError.cardFull(needed: 3_000_000_000, free: 1_000_000_000).description.contains("missing"))
+}
+
+/// On a real 16 MB FAT volume (a disk image): RELIC_LIVE=1 swift test --filter fullCard
+@Test(.enabled(if: ProcessInfo.processInfo.environment["RELIC_LIVE"] == "1"))
+func fullCardStopsTheCopy() throws {
+    let dir = try tempDir()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    func hdiutil(_ args: [String]) throws -> String {
+        let p = Process()
+        p.executableURL = URL(filePath: "/usr/bin/hdiutil")
+        p.arguments = args
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        try p.run()
+        p.waitUntilExit()
+        return String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    }
+    let image = dir.appending(path: "card.dmg")
+    _ = try hdiutil(["create", "-size", "16m", "-fs", "MS-DOS FAT16", "-volname", "RELICTEST", image.path])
+    let out = try hdiutil(["attach", "-nobrowse", image.path])
+    let line = out.split(separator: "\n").first { $0.contains("/Volumes/") }
+    let mount = try #require(line.flatMap { l in l.range(of: "/Volumes/").map { String(l[$0.lowerBound...]) } })
+    defer { _ = try? hdiutil(["detach", mount, "-force"]) }
+    let volume = URL(filePath: mount)
+
+    let small = dir.appending(path: "Small (Europe).zip"), big = dir.appending(path: "Big (Europe).zip")
+    try Data(repeating: 1, count: 2_000_000).write(to: small)
+    try Data(repeating: 1, count: 30_000_000).write(to: big)
+    var manifest = DeviceManifest()
+    try DeviceCopier.copy(catalogFile(gba, "Small (Europe).zip"), from: small, to: volume, profile: onion, manifest: &manifest)
+    #expect(throws: DeviceError.self) {
+        try DeviceCopier.copy(catalogFile(gba, "Big (Europe).zip"), from: big, to: volume, profile: onion, manifest: &manifest)
+    }
+    #expect(!FileManager.default.fileExists(atPath: volume.appending(path: "Roms/GBA/Big (Europe).zip").path))
 }

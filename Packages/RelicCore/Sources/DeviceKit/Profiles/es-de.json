@@ -1,0 +1,165 @@
+{
+  "id": "es-de",
+  "name": "ES-DE",
+  "devices": "Android, Windows, Linux (ROMs folder)",
+  "markers": [
+    "ROMs/systems.txt"
+  ],
+  "systems": {
+    "FinalBurn Neo/arcade": {
+      "folder": "ROMs/fbneo",
+      "transform": "copy"
+    },
+    "MAME/ROMs (non-merged)": {
+      "folder": "ROMs/mame",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari 2600": {
+      "folder": "ROMs/atari2600",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari Jaguar (J64)": {
+      "folder": "ROMs/atarijaguar",
+      "transform": "copy"
+    },
+    "No-Intro/Atari - Atari Lynx (LNX)": {
+      "folder": "ROMs/atarilynx",
+      "transform": "copy"
+    },
+    "No-Intro/Bandai - WonderSwan": {
+      "folder": "ROMs/wonderswan",
+      "transform": "copy"
+    },
+    "No-Intro/Bandai - WonderSwan Color": {
+      "folder": "ROMs/wonderswancolor",
+      "transform": "copy"
+    },
+    "No-Intro/Coleco - ColecoVision": {
+      "folder": "ROMs/colecovision",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "ROMs/pcengine",
+      "transform": "copy"
+    },
+    "No-Intro/NEC - PC Engine SuperGrafx": {
+      "folder": "ROMs/supergrafx",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Family Computer Disk System (FDS)": {
+      "folder": "ROMs/fds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "ROMs/gb",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "ROMs/gba",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "ROMs/gbc",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "ROMs/n64",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo DS (Decrypted)": {
+      "folder": "ROMs/nds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "ROMs/nes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Pokemon Mini": {
+      "folder": "ROMs/pokemini",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "ROMs/snes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Virtual Boy": {
+      "folder": "ROMs/virtualboy",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket": {
+      "folder": "ROMs/ngp",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket Color": {
+      "folder": "ROMs/ngpc",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - 32X": {
+      "folder": "ROMs/sega32x",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "ROMs/gamegear",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "ROMs/mastersystem",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "ROMs/megadrive",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - SG-1000": {
+      "folder": "ROMs/sg-1000",
+      "transform": "copy"
+    },
+    "Redump/NEC - PC Engine CD & TurboGrafx CD": {
+      "folder": "ROMs/pcenginecd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Nintendo - GameCube - NKit RVZ [zstd-19-128k]": {
+      "folder": "ROMs/gc",
+      "transform": "unzip"
+    },
+    "Redump/Nintendo - Wii - NKit RVZ [zstd-19-128k]": {
+      "folder": "ROMs/wii",
+      "transform": "unzip"
+    },
+    "Redump/SNK - Neo Geo CD": {
+      "folder": "ROMs/neogeocd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "ROMs/dreamcast",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Mega CD & Sega CD": {
+      "folder": "ROMs/segacd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Saturn": {
+      "folder": "ROMs/saturn",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "ROMs/psx",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation 2": {
+      "folder": "ROMs/ps2",
+      "transform": "chd"
+    },
+    "Redump/Sony - PlayStation Portable": {
+      "folder": "ROMs/psp",
+      "transform": "unzip"
+    }
+  },
+  "verified": false
+}

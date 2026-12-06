@@ -8,48 +8,139 @@
     "system/batocera.conf"
   ],
   "systems": {
-    "No-Intro/Nintendo - Game Boy": {
-      "folder": "roms/gb",
+    "FinalBurn Neo/arcade": {
+      "folder": "roms/fbneo",
       "transform": "copy"
     },
-    "No-Intro/Nintendo - Game Boy Color": {
-      "folder": "roms/gbc",
+    "MAME/ROMs (non-merged)": {
+      "folder": "roms/mame",
       "transform": "copy"
     },
-    "No-Intro/Nintendo - Game Boy Advance": {
-      "folder": "roms/gba",
+    "No-Intro/Atari - Atari 2600": {
+      "folder": "roms/atari2600",
       "transform": "copy"
     },
-    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
-      "folder": "roms/nes",
+    "No-Intro/Atari - Atari Jaguar (J64)": {
+      "folder": "roms/jaguar",
       "transform": "copy"
     },
-    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
-      "folder": "roms/snes",
+    "No-Intro/Atari - Atari Lynx (LNX)": {
+      "folder": "roms/lynx",
       "transform": "copy"
     },
-    "No-Intro/Sega - Mega Drive - Genesis": {
-      "folder": "roms/megadrive",
+    "No-Intro/Bandai - WonderSwan": {
+      "folder": "roms/wswan",
       "transform": "copy"
     },
-    "No-Intro/Sega - Master System - Mark III": {
-      "folder": "roms/mastersystem",
+    "No-Intro/Bandai - WonderSwan Color": {
+      "folder": "roms/wswanc",
       "transform": "copy"
     },
-    "No-Intro/Sega - Game Gear": {
-      "folder": "roms/gamegear",
+    "No-Intro/Coleco - ColecoVision": {
+      "folder": "roms/colecovision",
       "transform": "copy"
     },
     "No-Intro/NEC - PC Engine - TurboGrafx-16": {
       "folder": "roms/pcengine",
       "transform": "copy"
     },
+    "No-Intro/NEC - PC Engine SuperGrafx": {
+      "folder": "roms/supergrafx",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Family Computer Disk System (FDS)": {
+      "folder": "roms/fds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "roms/gb",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "roms/gba",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "roms/gbc",
+      "transform": "copy"
+    },
     "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
       "folder": "roms/n64",
       "transform": "copy"
     },
-    "Redump/Sony - PlayStation": {
-      "folder": "roms/psx",
+    "No-Intro/Nintendo - Nintendo DS (Decrypted)": {
+      "folder": "roms/nds",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "roms/nes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Pokemon Mini": {
+      "folder": "roms/pokemini",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "roms/snes",
+      "transform": "copy"
+    },
+    "No-Intro/Nintendo - Virtual Boy": {
+      "folder": "roms/virtualboy",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket": {
+      "folder": "roms/ngp",
+      "transform": "copy"
+    },
+    "No-Intro/SNK - NeoGeo Pocket Color": {
+      "folder": "roms/ngpc",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - 32X": {
+      "folder": "roms/sega32x",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "roms/gamegear",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "roms/mastersystem",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "roms/megadrive",
+      "transform": "copy"
+    },
+    "No-Intro/Sega - SG-1000": {
+      "folder": "roms/sg1000",
+      "transform": "copy"
+    },
+    "Redump/NEC - PC Engine CD & TurboGrafx CD": {
+      "folder": "roms/pcenginecd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Nintendo - GameCube - NKit RVZ [zstd-19-128k]": {
+      "folder": "roms/gamecube",
+      "transform": "unzip"
+    },
+    "Redump/Nintendo - Wii - NKit RVZ [zstd-19-128k]": {
+      "folder": "roms/wii",
+      "transform": "unzip"
+    },
+    "Redump/SNK - Neo Geo CD": {
+      "folder": "roms/neogeocd",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "roms/dreamcast",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Mega CD & Sega CD": {
+      "folder": "roms/segacd",
       "transform": "chd",
       "playlist": true
     },
@@ -58,8 +149,8 @@
       "transform": "chd",
       "playlist": true
     },
-    "Redump/Sega - Dreamcast": {
-      "folder": "roms/dreamcast",
+    "Redump/Sony - PlayStation": {
+      "folder": "roms/psx",
       "transform": "chd",
       "playlist": true
     },
@@ -72,5 +163,8 @@
       "transform": "unzip"
     }
   },
-  "verified": false
+  "verified": false,
+  "saves": [
+    "saves"
+  ]
 }

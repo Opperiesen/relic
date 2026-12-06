@@ -34,6 +34,8 @@ public enum DeviceError: Error, Equatable, CustomStringConvertible {
     case chdmanMissing
     case nothingToConvert
     case chdmanFailed(String)
+    /// Bytes the copy needs, bytes free on the card.
+    case cardFull(needed: Int64, free: Int64)
 
     public var description: String {
         switch self {
@@ -42,6 +44,8 @@ public enum DeviceError: Error, Equatable, CustomStringConvertible {
         case .chdmanMissing: "Converting to CHD needs chdman, which this copy of Relic lacks. Reinstall Relic, or: brew install rom-tools"
         case .nothingToConvert: "No CUE, GDI or ISO inside the archive."
         case .chdmanFailed(let output): "chdman failed: \(output)"
+        case .cardFull(let needed, let free):
+            "The card is full: \((needed - free).formatted(.byteCount(style: .file))) missing."
         }
     }
 }
@@ -74,6 +78,11 @@ public enum DeviceCopier {
     public static func copy(_ file: CatalogFile, from source: URL, to volume: URL, profile: DeviceProfile,
                             manifest: inout DeviceManifest) throws -> [String] {
         if let blocker = blocker(for: file, profile: profile) { throw blocker }
+        let needed = spaceNeeded(for: source, transform: system(for: file, in: profile)!.transform)
+        if let free = try? volume.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity,
+           Int64(free) < needed {
+            throw DeviceError.cardFull(needed: needed, free: Int64(free))
+        }
         let system = system(for: file, in: profile)!
         var folder = system.folder
         if system.numbered == true { folder = nextNumberedFolder(in: volume.appending(path: system.folder), base: system.folder) }
@@ -102,6 +111,17 @@ public enum DeviceCopier {
         }
         manifest.entries[file.path] = Array(Set((manifest.entries[file.path] ?? []) + created)).sorted()
         return created
+    }
+
+    /// What a copy can take on the card, plus a margin: the archive itself, or what it unpacks to.
+    /// A CHD is smaller than its source: the source's size is an upper bound.
+    public static func spaceNeeded(for source: URL, transform: DeviceProfile.Transform) -> Int64 {
+        let size = Int64((try? source.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        var needed = size
+        if transform == .unzip, let archive = try? Archive(url: source, accessMode: .read, pathEncoding: nil) {
+            needed = archive.reduce(Int64(0)) { $0 + Int64($1.uncompressedSize) }
+        }
+        return needed + 1_048_576
     }
 
     /// Deletes what Relic copied for that file, and only that.

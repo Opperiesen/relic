@@ -37,6 +37,11 @@ final class DevicesModel {
     private(set) var manifests: [String: DeviceManifest] = [:]
     private(set) var progress: String?
     private(set) var errors: [String: String] = [:]
+    /// Why copying to that console stopped because its card is full.
+    private(set) var cardFull: [String: String] = [:]
+    /// Copies of each console's saves on the Mac, newest first.
+    private(set) var saves: [String: [SaveBackup.Snapshot]] = [:]
+    private let savesRoot = URL.applicationSupportDirectory.appending(path: "Relic/Saves")
 
     init(library: LibraryModel, transfers: TransferManager, store: CatalogStore) {
         self.library = library
@@ -151,6 +156,7 @@ final class DevicesModel {
         guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
         let pending = files(of: device).filter { status(of: $0, on: device) == .toCopy }
         var manifest = manifests[device.id] ?? DeviceManifest()
+        cardFull[device.id] = nil
         for (n, file) in pending.enumerated() {
             guard case .owned(let source) = library.status[file.path] else { continue }
             progress = String(localized: "Copying to \(device.name) · \(n + 1)/\(pending.count) · \(file.name)")
@@ -169,11 +175,48 @@ final class DevicesModel {
                 manifests[device.id] = manifest
                 // ponytail: deleting stops sharing that file; only done when the user asked for it in Settings.
                 if UserDefaults.standard.bool(forKey: "freeSpaceAfterCopy") { try? FileManager.default.removeItem(at: source) }
+            case .failure(let error as DeviceError):
+                if case .cardFull(let needed, let free) = error {
+                    // Everything after this one would fail too: stop and say how much room is missing.
+                    let missing = (needed - free).formatted(.byteCount(style: .file))
+                    cardFull[device.id] = String(localized: "The card is full: \(missing) missing to copy \(GameCatalog.displayTitle(file.tags.title)). Remove games from the card, or use a bigger one: Relic copies everything again.")
+                    progress = nil
+                    return
+                }
+                errors[file.path] = error.description
             case .failure(let error):
                 errors[file.path] = String(describing: error)
             }
         }
         progress = nil
+    }
+
+    // MARK: Saves
+
+    func saveFolder(of device: Device) -> URL { savesRoot.appending(path: device.id) }
+
+    /// Reads the copies already on the Mac (also when the card isn't plugged in).
+    func loadSaves(_ device: Device) {
+        saves[device.id] = SaveBackup.snapshots(in: saveFolder(of: device))
+    }
+
+    /// Copies the console's saves to the Mac if they changed (five copies kept).
+    func backUpSaves(_ device: Device) async {
+        guard let volume = mounted[device.id], let profile = profile(of: device) else { return }
+        let root = saveFolder(of: device)
+        await Task.detached { _ = try? SaveBackup.snapshot(volume: volume, profile: profile, into: root) }.value
+        saves[device.id] = SaveBackup.snapshots(in: root)
+    }
+
+    /// Puts an older copy back on the card; what's on the card now is backed up first.
+    func restore(_ snapshot: SaveBackup.Snapshot, on device: Device) async {
+        guard let volume = mounted[device.id] else { return }
+        await backUpSaves(device)
+        do {
+            try await Task.detached { try SaveBackup.restore(snapshot, to: volume) }.value
+        } catch {
+            errors[snapshot.url.path] = error.localizedDescription
+        }
     }
 
     func eject(_ device: Device) {
@@ -202,14 +245,17 @@ final class DevicesModel {
                 devices[i] = Device(id: uuid, name: devices[i].name, profileId: profile.id, games: devices[i].games)
                 if wasMine { UserDefaults.standard.set(uuid, forKey: "myDevice") }
             } else {
-                devices.append(Device(id: uuid, name: url.lastPathComponent, profileId: profile.id))
+                // The console's name ("Miyoo Mini"), not the card's ("NO NAME").
+                devices.append(Device(id: uuid, name: shortName(profile), profileId: profile.id))
             }
         }
         mounted[uuid] = url
         manifests[uuid] = DeviceManifest.load(from: url)
+        cardFull[uuid] = nil
         // "Put on my…" aims at the console plugged in last.
         UserDefaults.standard.set(uuid, forKey: "myDevice")
         guard let device = devices.first(where: { $0.id == uuid }) else { return }
+        Task { await backUpSaves(device) }
         let pending = files(of: device).count { status(of: $0, on: device) == .toCopy }
         if announce {
             let content = UNMutableNotificationContent()

@@ -314,6 +314,15 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 - Tests : 65, dont 2 vraies conversions avec `chdman` (deux disques + `.m3u`, image GDI) ; conversion vérifiée aussi avec le `chdman` de l'app (bibliothèques chargées depuis l'app, aucune depuis Homebrew) ; builds Debug, incrémental et Release signés et vérifiés (`codesign --verify --deep --strict`)
 - Reste : GDEMU (Dreamcast en GDI/CDI natif) toujours non pris en charge ; les profils GameCube, Wii, Mega-CD, PC Engine CD, Neo Geo CD viennent avec J17
 
+**Résultats J17 (6 déc. 2026)** — J17 fait :
+- **Profils** : 17 au lieu de 10. Nouveaux : ROCKNIX (marqueur `roms/sgfx`), muOS (`MUOS`, dossiers `ROMS/<alias>`), EverDrive 64 (`ED64`), Mega EverDrive (`MEGA`), Analogue Pocket (`Assets` + `Cores`, `Assets/<plateforme>/common`, décompressé), ES-DE (`ROMs/systems.txt`), RetroDECK (`retrodeck/roms`). Batocera / Knulli passe de 15 à 37 consoles ; MinUI devient « MinUI / NextUI ». Layouts tirés des docs officielles et du code source (rocknix.org, muos.dev, manuels krikzz, docs Analogue, guide ES-DE, docs RetroDECK) ; tous restent « Pas encore testé »
+- **Détection** : un dossier `roms` seul ne suffit plus (une carte de téléphone ou de 3DS en a un) ; une carte muOS reste muOS même si `ROMS` se lit `roms` sur exFAT. Une console nouvellement reconnue prend le nom de la machine (« Anbernic RG35XX »), plus celui du volume (« NO NAME »)
+- **Carte pleine** : avant chaque copie, place nécessaire (taille de l'archive, ou décompressée pour « unzip ») comparée à la place libre ; si elle manque, la copie s'arrête et Mes consoles dit « La carte est pleine : il manque X pour copier Y… » ; testé sur une vraie image FAT de 16 Mo (`RELIC_LIVE=1`)
+- **Sauvegardes** (`SaveBackup`) : à chaque branchement, les fichiers de sauvegarde (dossiers `saves` du profil, ou `.srm`/`.sav` à côté des jeux pour ArkOS, ROCKNIX, FXPak) sont copiés dans `~/Library/Application Support/Relic/Saves/<carte>/<date>` s'ils ont changé ; 5 copies gardées ; « Restaurer » remet une copie sur la carte après avoir sauvegardé l'état actuel, avec confirmation. Mes consoles les liste (date, nombre de fichiers, Afficher dans le Finder)
+- Vérifié dans l'app avec une carte muOS simulée (image FAT montée) : reconnue, nommée, sauvegarde copiée, affichée ; carte de test, entrée et copies supprimées ensuite
+- Tests : 69 (+ 1 avec une vraie image disque)
+- Non confirmé : zip sur muOS (Relic décompresse par prudence), sous-dossier des sauvegardes Knulli (hérité de Batocera), Mega EverDrive X3/X5/X7 récentes. Sauvegardes : par copie entière, pas encore par jeu
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation

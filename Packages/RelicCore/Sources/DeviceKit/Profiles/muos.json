@@ -1,0 +1,157 @@
+{
+  "id": "muos",
+  "name": "muOS",
+  "devices": "Anbernic RG35XX, RG40XX…",
+  "markers": [
+    "MUOS"
+  ],
+  "systems": {
+    "FinalBurn Neo/arcade": {
+      "folder": "ROMS/FBNEO",
+      "transform": "unzip"
+    },
+    "MAME/ROMs (non-merged)": {
+      "folder": "ROMS/MAME",
+      "transform": "unzip"
+    },
+    "No-Intro/Atari - Atari 2600": {
+      "folder": "ROMS/ATARI2600",
+      "transform": "unzip"
+    },
+    "No-Intro/Atari - Atari Jaguar (J64)": {
+      "folder": "ROMS/JAGUAR",
+      "transform": "unzip"
+    },
+    "No-Intro/Atari - Atari Lynx (LNX)": {
+      "folder": "ROMS/LYNX",
+      "transform": "unzip"
+    },
+    "No-Intro/Bandai - WonderSwan": {
+      "folder": "ROMS/WS",
+      "transform": "unzip"
+    },
+    "No-Intro/Bandai - WonderSwan Color": {
+      "folder": "ROMS/WSC",
+      "transform": "unzip"
+    },
+    "No-Intro/Coleco - ColecoVision": {
+      "folder": "ROMS/COLECO",
+      "transform": "unzip"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "ROMS/PCE",
+      "transform": "unzip"
+    },
+    "No-Intro/NEC - PC Engine SuperGrafx": {
+      "folder": "ROMS/SUPERGRAFX",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Family Computer Disk System (FDS)": {
+      "folder": "ROMS/FDS",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "ROMS/GB",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "ROMS/GBA",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "ROMS/GBC",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo 64 (BigEndian)": {
+      "folder": "ROMS/N64",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo DS (Decrypted)": {
+      "folder": "ROMS/NDS",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "ROMS/NES",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Pokemon Mini": {
+      "folder": "ROMS/POKEMINI",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "ROMS/SNES",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Virtual Boy": {
+      "folder": "ROMS/VB",
+      "transform": "unzip"
+    },
+    "No-Intro/SNK - NeoGeo Pocket": {
+      "folder": "ROMS/NGP",
+      "transform": "unzip"
+    },
+    "No-Intro/SNK - NeoGeo Pocket Color": {
+      "folder": "ROMS/NGPC",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - 32X": {
+      "folder": "ROMS/32X",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "ROMS/GG",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "ROMS/MS",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "ROMS/MD",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - SG-1000": {
+      "folder": "ROMS/SG1000",
+      "transform": "unzip"
+    },
+    "Redump/NEC - PC Engine CD & TurboGrafx CD": {
+      "folder": "ROMS/PCECD",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/SNK - Neo Geo CD": {
+      "folder": "ROMS/NEOCD",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Dreamcast": {
+      "folder": "ROMS/DC",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Mega CD & Sega CD": {
+      "folder": "ROMS/SEGACD",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sega - Saturn": {
+      "folder": "ROMS/SATURN",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation": {
+      "folder": "ROMS/PS1",
+      "transform": "chd",
+      "playlist": true
+    },
+    "Redump/Sony - PlayStation Portable": {
+      "folder": "ROMS/PSP",
+      "transform": "unzip"
+    }
+  },
+  "saves": [
+    "MUOS/pickles/sram",
+    "MUOS/save/file"
+  ],
+  "verified": false
+}

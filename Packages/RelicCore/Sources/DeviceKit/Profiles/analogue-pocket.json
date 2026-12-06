@@ -1,0 +1,79 @@
+{
+  "id": "analogue-pocket",
+  "name": "Analogue Pocket (openFPGA)",
+  "devices": "Analogue Pocket",
+  "markers": [
+    "Assets",
+    "Cores"
+  ],
+  "systems": {
+    "No-Intro/Atari - Atari 2600": {
+      "folder": "Assets/2600/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Atari - Atari Lynx (LNX)": {
+      "folder": "Assets/lynx/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Bandai - WonderSwan": {
+      "folder": "Assets/wonderswan/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Bandai - WonderSwan Color": {
+      "folder": "Assets/wonderswan/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Coleco - ColecoVision": {
+      "folder": "Assets/coleco/common",
+      "transform": "unzip"
+    },
+    "No-Intro/NEC - PC Engine - TurboGrafx-16": {
+      "folder": "Assets/pce/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy": {
+      "folder": "Assets/gb/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Advance": {
+      "folder": "Assets/gba/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Game Boy Color": {
+      "folder": "Assets/gbc/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Nintendo Entertainment System (Headered)": {
+      "folder": "Assets/nes/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Nintendo - Super Nintendo Entertainment System": {
+      "folder": "Assets/snes/common",
+      "transform": "unzip"
+    },
+    "No-Intro/SNK - NeoGeo Pocket": {
+      "folder": "Assets/ngpc/common",
+      "transform": "unzip"
+    },
+    "No-Intro/SNK - NeoGeo Pocket Color": {
+      "folder": "Assets/ngpc/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Game Gear": {
+      "folder": "Assets/gg/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Master System - Mark III": {
+      "folder": "Assets/sms/common",
+      "transform": "unzip"
+    },
+    "No-Intro/Sega - Mega Drive - Genesis": {
+      "folder": "Assets/genesis/common",
+      "transform": "unzip"
+    }
+  },
+  "saves": [
+    "Saves"
+  ],
+  "verified": false
+}

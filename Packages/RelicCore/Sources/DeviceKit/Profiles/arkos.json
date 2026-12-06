@@ -60,5 +60,9 @@
       "transform": "unzip"
     }
   },
-  "verified": false
+  "verified": false,
+  "saveExtensions": [
+    ".srm",
+    ".sav"
+  ]
 }
