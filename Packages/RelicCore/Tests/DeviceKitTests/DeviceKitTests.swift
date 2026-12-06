@@ -262,3 +262,36 @@ func fullCardStopsTheCopy() throws {
     }
     #expect(!FileManager.default.fileExists(atPath: volume.appending(path: "Roms/GBA/Big (Europe).zip").path))
 }
+
+@Test func boardStatesFollowCardMacAndProfile() {
+    let psx = "Redump/Sony - PlayStation", nds = "No-Intro/Nintendo - Nintendo DS (Decrypted)"
+    let files = [catalogFile(gba, "On Card (Europe).zip"), catalogFile(gba, "Owned (Europe).zip"), catalogFile(gba, "Missing (Europe).zip"),
+                 catalogFile(nds, "Not On Onion (Europe).zip"),
+                 catalogFile(psx, "Two Discs (Europe) (Disc 1).zip"), catalogFile(psx, "Two Discs (Europe) (Disc 2).zip")]
+    let board = StatusBoard(files: files, onCard: [files[0].path, files[4].path],
+                            owned: [files[1].path, files[4].path], profile: onion)
+    #expect(board.state(of: files[0].path) == .onDevice)
+    #expect(board.state(of: files[1].path) == .toCopy)
+    #expect(board.state(of: files[2].path) == .toDownload)
+    if case .blocked = board.state(of: files[3].path) {} else { Issue.record("Onion has no DS folder: blocked") }
+    #expect(!board.contains(gba + "/Elsewhere (Europe).zip"))
+    // An edition's state is its worst file's; not all files listed → not on the console.
+    #expect(board.state(ofEdition: [files[4].path, files[5].path]) == .toDownload)
+    #expect(board.state(ofEdition: [files[0].path]) == .onDevice)
+    #expect(board.state(ofEdition: [files[0].path, gba + "/Elsewhere (Europe).zip"]) == GameState?.none)
+    #expect(board.count(.onDevice) == 2)
+    #expect(board.files.map(\.name) == files.map(\.name))
+}
+
+@Test func boardRebuildsFastForFiveHundredGames() {
+    let files = (0..<500).map { catalogFile(gba, "Game \($0) (Europe).zip") }
+    let owned = Set(files.prefix(250).map(\.path)), onCard = Set(files.prefix(100).map(\.path))
+    // Best of five: other tests run alongside and can steal a slice of one run.
+    let elapsed = (0..<5).map { _ in
+        ContinuousClock().measure { _ = StatusBoard(files: files, onCard: onCard, owned: owned, profile: onion) }
+    }.min()!
+    #expect(elapsed < .milliseconds(10), "\(elapsed)")
+    let board = StatusBoard(files: files, onCard: onCard, owned: owned, profile: onion)
+    let counts: [Int] = [board.count(GameState.onDevice), board.count(GameState.toCopy), board.count(GameState.toDownload)]
+    #expect(counts == [100, 150, 250])
+}

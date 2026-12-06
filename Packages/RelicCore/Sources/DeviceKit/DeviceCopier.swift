@@ -52,11 +52,11 @@ public enum DeviceError: Error, Equatable, CustomStringConvertible {
 
 public enum DeviceCopier {
     /// The copy inside Relic.app (scripts/embed-chdman.sh), else Homebrew's.
-    public static var chdman: URL? {
+    /// Looked up once: asked for every disc game on every status rebuild.
+    public static let chdman: URL? =
         [Bundle.main.bundleURL.appending(path: "Contents/Helpers/chdman"),
          URL(filePath: "/opt/homebrew/bin/chdman"), URL(filePath: "/usr/local/bin/chdman")]
             .first { FileManager.default.isExecutableFile(atPath: $0.path) }
-    }
 
     /// Where the profile puts that file: its folder's entry, else its console's (a fan translation from TOSEC
     /// goes where the console's No-Intro games go).

@@ -28,9 +28,7 @@ final class DevicesModel {
     /// A console chosen in the assistant before its SD card was ever plugged in.
     static let pendingPrefix = "pending:"
 
-    enum ItemStatus: Equatable {
-        case onDevice, toCopy, toDownload, blocked(String)
-    }
+    typealias ItemStatus = GameState
 
     private let library: LibraryModel
     private let transfers: TransferManager
@@ -38,10 +36,21 @@ final class DevicesModel {
 
     private(set) var devices: [Device] = (try? JSONDecoder().decode([Device].self,
         from: UserDefaults.standard.data(forKey: "devices") ?? Data())) ?? [] {
-        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(devices), forKey: "devices") }
+        didSet {
+            UserDefaults.standard.set(try? JSONEncoder().encode(devices), forKey: "devices")
+            rebuildBoards()
+        }
     }
     private(set) var mounted: [String: URL] = [:]
-    private(set) var manifests: [String: DeviceManifest] = [:]
+    private(set) var manifests: [String: DeviceManifest] = [:] {
+        didSet { rebuildBoards() }
+    }
+    /// Each console's games and where they stand, rebuilt when a source changes; views only read it.
+    private(set) var boards: [String: StatusBoard] = [:]
+    /// Catalog files of the consoles' games, read once from the database.
+    @ObservationIgnored private var fileCache: [String: CatalogFile] = [:]
+    /// Why a console can't take a game of a folder, by profile and folder: asked for games not on any list.
+    @ObservationIgnored private var blockerCache: [String: DeviceError?] = [:]
     private(set) var progress: String?
     private(set) var errors: [String: String] = [:]
     /// Why copying to that console stopped because its card is full.
@@ -58,7 +67,27 @@ final class DevicesModel {
         self.library = library
         self.transfers = transfers
         self.store = store
+        rebuildBoards()
     }
+
+    /// Recomputes every console's board from its list, its card's manifest and what the Mac has.
+    func rebuildBoards() {
+        var boards: [String: StatusBoard] = [:]
+        for device in devices {
+            let files = device.games.compactMap { path -> CatalogFile? in
+                if let file = fileCache[path] { return file }
+                let file = try? store.file(at: path)
+                fileCache[path] = file
+                return file
+            }
+            let owned = Set(files.compactMap { if case .owned = library.status[$0.path] { $0.path } else { nil } })
+            boards[device.id] = StatusBoard(files: files, onCard: Set(manifests[device.id]?.entries.keys.map { $0 } ?? []),
+                                            owned: owned, profile: profile(of: device))
+        }
+        self.boards = boards
+    }
+
+    func board(of device: Device) -> StatusBoard { boards[device.id] ?? .empty }
 
     /// Plugged in (card or mounted share) or answering on the network.
     func isConnected(_ device: Device) -> Bool { mounted[device.id] != nil || online.contains(device.id) }
@@ -121,17 +150,23 @@ final class DevicesModel {
         DeviceProfile.builtIn.first { $0.id == device.profileId }
     }
 
-    func files(of device: Device) -> [CatalogFile] {
-        device.games.compactMap { try? store.file(at: $0) }
-    }
+    func files(of device: Device) -> [CatalogFile] { board(of: device).files }
 
+    /// From the board for the console's games; for any other game, only whether the console could take it.
     func status(of file: CatalogFile, on device: Device) -> ItemStatus {
-        if manifests[device.id]?.entries[file.path] != nil { return .onDevice }
-        if let profile = profile(of: device), let blocker = DeviceCopier.blocker(for: file, profile: profile) {
-            return .blocked(blocker.description)
-        }
+        if let state = boards[device.id]?.state(of: file.path) { return state }
+        if let blocker = blocker(for: file, on: device) { return .blocked(blocker.description) }
         if case .owned = library.status[file.path] { return .toCopy }
         return .toDownload
+    }
+
+    func blocker(for file: CatalogFile, on device: Device) -> DeviceError? {
+        guard let profile = profile(of: device) else { return nil }
+        let key = profile.id + "|" + file.folder
+        if let cached = blockerCache[key] { return cached }
+        let blocker = DeviceCopier.blocker(for: file, profile: profile)
+        blockerCache[key] = blocker
+        return blocker
     }
 
     func destination(of file: CatalogFile, on device: Device) -> String {

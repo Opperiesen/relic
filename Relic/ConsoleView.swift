@@ -63,7 +63,8 @@ struct ConsoleView: View {
         guard let games = model.catalogs[platform.id] else { return "" }
         var parts = [String(localized: "\(games.count) games")]
         if let device = model.devices.myDevice {
-            let on = games.count { g in g.releases.contains { r in r.files.allSatisfy { device.games.contains($0.path) } } }
+            let board = model.devices.board(of: device)
+            let on = games.count { g in g.releases.contains { board.state(ofEdition: $0.files.map(\.path)) != nil } }
             if on > 0 { parts.append(String(localized: "\(on) on your \(device.name)")) }
         }
         return parts.joined(separator: " · ")
