@@ -31,6 +31,8 @@ struct Transfer: Codable, Identifiable, Equatable {
 
     var partPath: String { destination + ".part" }
     var fraction: Double { size > 0 ? Double(done) / Double(size) : 0 }
+    /// Everything but the bytes received so far: what's worth saving at once.
+    var withoutProgress: Transfer { var copy = self; copy.done = 0; return copy }
 }
 
 /// The download queue: at most `maxActive` files at a time, then seeding until the torrent's
@@ -54,8 +56,10 @@ final class TransferManager {
     /// Called when files finish downloading (the app copies them to plugged-in devices).
     var onFinish: (() -> Void)?
 
+    /// Saved when the list or a transfer's state changes, not on every byte: the tick updates `done` each
+    /// second, and after a restart the torrent's resume data (or a fresh HTTP request) gives it back anyway.
     private(set) var transfers: [Transfer] = [] {
-        didSet { save() }
+        didSet { if transfers.map(\.withoutProgress) != oldValue.map(\.withoutProgress) { save() } }
     }
     private(set) var downloadRate = 0
     private(set) var uploadRate = 0
@@ -177,6 +181,7 @@ final class TransferManager {
     }
 
     func shutdown() {
+        save()
         session.saveResumeData()
         releaseSleep()
     }
