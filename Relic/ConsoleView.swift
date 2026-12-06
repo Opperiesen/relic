@@ -80,7 +80,7 @@ struct GameView: View {
                         if let summary = info?.summary {
                             Text(summary).lineLimit(4).textSelection(.enabled)
                         }
-                        MainButton(game: game, release: game.best)
+                        MainButton(game: game, release: game.best, platform: platform)
                         Text(describe(game.best) + " · " + String(localized: "picked for you"))
                             .font(.callout).foregroundStyle(.secondary)
                         if let bios = game.bios, !UserDefaults.standard.bool(forKey: "downloadBIOS") {
@@ -103,7 +103,7 @@ struct GameView: View {
                                     Text(release.files[0].name).font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                MainButton(game: game, release: release, compact: true)
+                                MainButton(game: game, release: release, platform: platform, compact: true)
                             }
                             .padding(.vertical, 4)
                         }
@@ -151,6 +151,7 @@ struct MainButton: View {
     @Environment(AppModel.self) private var model
     let game: Game
     let release: Release
+    let platform: Platform
     var compact = false
 
     var body: some View {
@@ -171,8 +172,9 @@ struct MainButton: View {
             case .downloading:
                 Label("Downloading… it will go on your \(device.name) once it’s done.", systemImage: "arrow.down.circle")
             case .toCopy:
-                Label(model.devices.mounted[device.id] == nil
-                      ? String(localized: "Ready: plug in your \(device.name)’s SD card to copy it.")
+                Label(!model.devices.isConnected(device)
+                      ? (device.isNetwork ? String(localized: "Ready: turn on your \(device.name) on the same Wi-Fi to copy it.")
+                         : String(localized: "Ready: plug in your \(device.name)’s SD card to copy it."))
                       : String(localized: "Copying to your \(device.name)…"), systemImage: "sdcard")
                     .foregroundStyle(.orange)
             case .onConsole:
@@ -182,7 +184,7 @@ struct MainButton: View {
             }
         } else {
             Button(model.owns(release) ? String(localized: "Play on my Mac") : String(localized: "Get it on my Mac")) {
-                Task { await model.playOnMac(release) }
+                Task { await model.playOnMac(release, platform: platform) }
             }
             .buttonStyle(.borderedProminent).controlSize(compact ? .regular : .extraLarge)
         }

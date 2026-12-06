@@ -292,14 +292,12 @@ final class AppModel {
         await run(nil) { for file in files { try await self.transfers.download(file) } }
     }
 
-    /// No console: downloads the game, then opens it in OpenEmu (else shows it in the Finder).
-    func playOnMac(_ release: Release) async {
+    /// No console: downloads the game, then opens it in OpenEmu, else RetroArch, else shows it in the Finder.
+    func playOnMac(_ release: Release, platform: Platform) async {
         guard owns(release) else { return await download(release.files) }
         let urls = release.files.compactMap { if case .owned(let url) = library.status[$0.path] { url } else { nil } }
-        if let openEmu = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "org.openemu.OpenEmu") {
-            _ = try? await NSWorkspace.shared.open(urls, withApplicationAt: openEmu, configuration: NSWorkspace.OpenConfiguration())
-        } else {
-            NSWorkspace.shared.activateFileViewerSelecting(urls)
+        if case .missingCore(let cores) = await MacEmulators.play(urls, platform: platform) {
+            error = String(localized: "RetroArch needs a core for \(platform.name): install \(cores.first ?? "") from its Online Updater (Load Core › Download a Core).")
         }
     }
 

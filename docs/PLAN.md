@@ -323,6 +323,19 @@ Précisions (grill de la maquette, 6 déc. 2026) :
 - Tests : 69 (+ 1 avec une vraie image disque)
 - Non confirmé : zip sur muOS (Relic décompresse par prudence), sous-dossier des sauvegardes Knulli (hérité de Batocera), Mega EverDrive X3/X5/X7 récentes. Sauvegardes : par copie entière, pas encore par jeu
 
+**0.3.0 publiée (6 déc. 2026)** : J13 à J17. La première release a échoué (le compte du runner, `relic-ci`, ne peut pas écrire dans Homebrew) : correctif #20, tag déplacé, release republiée.
+
+**Résultats J18 (6 déc. 2026)** — J18 fait :
+- **SFTP** (`SFTPClient`, DeviceKit) : Steam Deck, Linux, Android (app serveur SFTP), avec le `sftp` de macOS en mode lot, sans shell côté console ni rien à installer. Mot de passe dans le Trousseau (service « Relic »), transmis par `SSH_ASKPASS` depuis la mémoire ; `BatchMode=no` placé avant `-b`, sinon ssh ne demande jamais de mot de passe (vérifié). Clés d'hôte dans `known_hosts` de Relic
+- **Détection à distance** : dossier personnel, cartes SD du Deck (`/run/media/mmcblk0p1`, `/run/media/deck/*`, `/run/media/*`), stockage Android ; les dossiers parents sont listés une fois (les globs de `sftp ls` ne sont pas fiables : un seul dossier trouvé affiche son contenu)
+- **Copie réseau** : chaque jeu est préparé sur le Mac exactement comme sur la console (même code que pour une carte), puis envoyé ; manifeste `.relic/manifest.json` sur la console ; place libre (`df` SFTP) vérifiée avant ; sauvegardes rapatriées puis copiées comme celles d'une carte
+- **Retour en ligne** : toutes les minutes, Relic regarde les consoles réseau ; une console qui revient voit son manifeste relu, ses sauvegardes copiées et ses jeux en attente envoyés. « Réessayer maintenant » dans Mes consoles
+- **Windows** : dossier partagé monté sans fenêtre (NetFS, mot de passe du Trousseau) seulement quand des jeux attendent ; le volume monté est ensuite traité comme une carte (profil EmuDeck ou ES-DE), reconnu par son adresse smb://
+- **Ajouter une console réseau** : Steam Deck / Linux / Android ou PC Windows, appareils trouvés par Bonjour (`_sftp-ssh`, `_ssh`, `_smb`), nom ou IP à la main, les 2 étapes à faire sur le Deck ; `NSLocalNetworkUsageDescription` (traduit) et `NSBonjourServices` dans l'Info.plist
+- **Sur le Mac** : OpenEmu s'il est là, sinon RetroArch avec un cœur déjà installé (table plateforme → cœurs) ; sans cœur, un message dit lequel installer ; sinon le Finder
+- Tests : 75 ; `RELIC_LIVE=1 swift test --filter liveSFTP` contre un vrai OpenSSH lancé par l'utilisateur sur 127.0.0.1:2299 (clé) : détection EmuDeck sur une « carte » au nom avec espace, place libre, envoi sans fichiers `._`, manifeste, sauvegardes, suppression
+- Non testé : un vrai Steam Deck, un vrai mot de passe accepté (le serveur de test, lancé sans root, ne peut pas en valider ; la demande au script est vérifiée), un partage Windows, une app SFTP Android, RetroArch et OpenEmu (absents de ce Mac), la fenêtre d'ajout à l'écran (elle déclencherait la demande d'accès au réseau local)
+
 Total ~26 à 28 jours. **0.3.0** à la fin de J17 (nouvelle app, consoles à carte SD) ; **0.4.0** à la fin de J18 (réseau, émulateurs Mac).
 
 ## Estimation

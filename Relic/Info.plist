@@ -6,5 +6,13 @@
 	<string>https://github.com/Opperiesen/relic/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>$(SPARKLE_PUBLIC_KEY)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Relic finds your Steam Deck, PC or Android on your network to put games on it.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sftp-ssh._tcp</string>
+		<string>_ssh._tcp</string>
+		<string>_smb._tcp</string>
+	</array>
 </dict>
 </plist>

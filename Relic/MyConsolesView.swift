@@ -6,6 +6,7 @@ import SwiftUI
 struct MyConsolesView: View {
     @Environment(AppModel.self) private var model
     @State private var selected: String?
+    @State private var addNetwork = false
 
     var body: some View {
         let devices = model.devices.devices
@@ -36,6 +37,10 @@ struct MyConsolesView: View {
             }
         }
         .navigationTitle("My Consoles")
+        .toolbar {
+            ToolbarItem { Button("Add a Network Console", systemImage: "plus") { addNetwork = true } }
+        }
+        .sheet(isPresented: $addNetwork) { AddNetworkConsoleSheet() }
     }
 }
 
@@ -43,6 +48,7 @@ struct MyConsolesView: View {
 private struct NoConsole: View {
     @Environment(AppModel.self) private var model
     @State private var profile = DeviceProfile.builtIn.first?.id ?? ""
+    @State private var addNetwork = false
 
     var body: some View {
         VStack(spacing: 18) {
@@ -51,6 +57,8 @@ private struct NoConsole: View {
             Text("Relic recognises the system on the card (Onion, MinUI, Knulli…) and puts each game where it looks for it.")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 460)
             Divider().frame(maxWidth: 300)
+            Button("Steam Deck, PC or Android? Add it over the network") { addNetwork = true }
+                .buttonStyle(.link)
             Text("Card not at hand? Pick your console: games wait for it.").font(.callout).foregroundStyle(.secondary)
             HStack {
                 Picker("Console", selection: $profile) {
@@ -66,6 +74,7 @@ private struct NoConsole: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheet(isPresented: $addNetwork) { AddNetworkConsoleSheet() }
     }
 }
 
@@ -77,14 +86,14 @@ private struct ConsoleCard: View {
         let devices = model.devices
         let states = devices.files(of: device).map { devices.status(of: $0, on: device) }
         let toCopy = states.count { $0 == .toCopy }
-        let plugged = devices.mounted[device.id] != nil
+        let plugged = devices.isConnected(device)
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(plugged ? "SD CARD PLUGGED IN" as LocalizedStringKey
-                         : devices.isPending(device) ? "WAITING FOR ITS SD CARD" : "NOT PLUGGED IN")
+                    Text(device.isNetwork ? (plugged ? "ONLINE" as LocalizedStringKey : "OFFLINE")
+                         : plugged ? "SD CARD PLUGGED IN" : devices.isPending(device) ? "WAITING FOR ITS SD CARD" : "NOT PLUGGED IN")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(plugged ? .teal : .secondary)
+                        .foregroundStyle(plugged ? .teal : device.isNetwork ? .orange : .secondary)
                     Text(device.name).font(.largeTitle.bold())
                     Text([devices.profile(of: device)?.name, devices.freeSpace(of: device)].compactMap(\.self).joined(separator: " · "))
                         .foregroundStyle(.secondary)
@@ -115,7 +124,11 @@ private struct ConsoleCard: View {
                             .buttonStyle(.borderedProminent)
                             .disabled(devices.progress != nil)
                     }
-                    Button("Eject") { devices.eject(device) }
+                    if devices.mounted[device.id] != nil { Button("Eject") { devices.eject(device) } }
+                } else if device.isNetwork {
+                    Text(toCopy > 0 ? "\(toCopy) games wait. Turn it on, on the same Wi-Fi as this Mac: Relic copies them by itself."
+                                    : "Turn it on, on the same Wi-Fi as this Mac.").foregroundStyle(.secondary)
+                    Button("Try now") { Task { await devices.checkNetwork() } }
                 } else if toCopy > 0 {
                     Text("Plug in its SD card: Relic copies the waiting games by itself.").foregroundStyle(.secondary)
                 } else {
@@ -137,7 +150,7 @@ private struct Saves: View {
     var body: some View {
         let devices = model.devices
         let snapshots = devices.saves[device.id] ?? []
-        let plugged = devices.mounted[device.id] != nil
+        let plugged = devices.isConnected(device) && !device.isNetwork
         VStack(alignment: .leading, spacing: 8) {
             Text("Saves").font(.title3.bold())
             Text("Copied to your Mac each time the card is plugged in. The last 5 are kept.")

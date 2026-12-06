@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relic cherche ton Steam Deck, ton PC ou ton Android sur ton réseau pour y mettre des jeux."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
