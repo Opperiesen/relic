@@ -37,7 +37,7 @@ final class StubProtocol: URLProtocol {
         let cache = FileManager.default.temporaryDirectory.appending(path: "relic-\(UUID().uuidString)")
         let indexer = CatalogIndexer(
             store: try CatalogStore(),
-            client: MinervaClient(session: URLSession(configuration: config), requestsPerSecond: 100),
+            client: MinervaClient(session: URLSession(configuration: config)),
             torrentCache: cache)
         return (indexer, cache)
     }

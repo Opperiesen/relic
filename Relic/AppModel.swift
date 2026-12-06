@@ -45,10 +45,13 @@ final class AppModel {
     /// Games opened from the current section.
     var path: [GameRef] = []
 
-    /// Each loaded console's games, best release first (GameCatalog), and their sheets.
+    /// Each loaded console's games, best release first (GameCatalog), the same by id, and their sheets.
     private(set) var catalogs: [String: [Game]] = [:]
+    private var gamesById: [String: [Game.ID: Game]] = [:]
     private(set) var sheets: [String: [String: GameInfo]] = [:]
     private var loading: Set<String> = []
+    /// Every loaded console's games, searchable by title.
+    let search = GameSearch()
 
     var searchText = ""
     private(set) var searchResults: [GameRef] = []
@@ -73,7 +76,7 @@ final class AppModel {
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         indexer = CatalogIndexer(
             store: try CatalogStore(url: support.appending(path: "catalog.sqlite")),
-            client: MinervaClient(requestsPerSecond: 2),
+            client: MinervaClient(),
             torrentCache: URL.cachesDirectory.appending(path: "Relic/torrents"))
         transfers = try TransferManager(indexer: indexer, support: support)
         library = LibraryModel(indexer: indexer, support: support)
@@ -89,9 +92,22 @@ final class AppModel {
 
     func start() async {
         devices.start()
+        // The sidebar's consoles first, so the must-play lists and search work from the first minute;
+        // then every other console, quietly, so search covers them all.
+        await load(sidebarPlatforms, quietly: false)
         await library.scanAll()
-        // The sidebar's consoles, so search and the must-play lists work from the first minute.
-        for platform in sidebarPlatforms { await loadCatalog(platform) }
+        await load(otherPlatforms, quietly: true)
+    }
+
+    /// Four consoles at a time: listings come from the network, grouping happens off the main thread.
+    private func load(_ platforms: [Platform], quietly: Bool) async {
+        await withTaskGroup(of: Void.self) { group in
+            var next = platforms.makeIterator()
+            for _ in 0..<4 { if let p = next.next() { group.addTask { await self.loadCatalog(p, quietly: quietly) } } }
+            while await group.next() != nil {
+                if let p = next.next() { group.addTask { await self.loadCatalog(p, quietly: quietly) } }
+            }
+        }
     }
 
     // MARK: Consoles
@@ -116,18 +132,27 @@ final class AppModel {
         return Platform.all.filter { !shown.contains($0.id) }
     }
 
-    /// Lists the console's Minerva folders (cached for a week) and groups their files into games.
-    func loadCatalog(_ platform: Platform, force: Bool = false) async {
+    /// Lists the console's Minerva folders (cached for a week), groups their files into games off the main
+    /// thread, and hands them to the search.
+    func loadCatalog(_ platform: Platform, force: Bool = false, quietly: Bool = false) async {
         guard force || catalogs[platform.id] == nil, !loading.contains(platform.id) else { return }
         loading.insert(platform.id)
         defer { loading.remove(platform.id) }
-        await run(catalogs[platform.id] == nil ? String(localized: "Loading \(platform.name)…") : nil) {
-            var files: [CatalogFile] = []
-            for folder in platform.folders + platform.translations {
-                try await self.indexer.refresh(folder)
-                files += try self.store.files(in: folder)
-            }
-            self.catalogs[platform.id] = GameCatalog.games(from: files, platform: platform, preferences: self.preferences)
+        let (indexer, store, preferences) = (indexer, store, preferences)
+        await run(catalogs[platform.id] == nil && !quietly ? String(localized: "Loading \(platform.name)…") : nil) {
+            let games = try await Task.detached(priority: quietly ? .utility : .userInitiated) { () -> [Game] in
+                var files: [CatalogFile] = []
+                for folder in platform.folders + platform.translations {
+                    try await indexer.refresh(folder)
+                    files += try store.files(in: folder)
+                }
+                return GameCatalog.games(from: files, platform: platform, preferences: preferences)
+            }.value
+            self.catalogs[platform.id] = games
+            self.gamesById[platform.id] = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            await self.search.update(platform, games: games)
+            // Results get better as consoles arrive.
+            if !self.searchText.isEmpty { self.searchChanged() }
         }
         if sheets[platform.id] == nil { sheets[platform.id] = await infoSource.table(for: platform) }
     }
@@ -139,7 +164,7 @@ final class AppModel {
 
     func isLoading(_ platform: Platform) -> Bool { loading.contains(platform.id) }
 
-    func game(_ ref: GameRef) -> Game? { catalogs[ref.platform]?.first { $0.id == ref.game } }
+    func game(_ ref: GameRef) -> Game? { gamesById[ref.platform]?[ref.game] }
 
     func info(for ref: GameRef) -> GameInfo? {
         game(ref).flatMap { GameInfoSource.info(for: $0, in: sheets[ref.platform] ?? [:]) }
@@ -155,20 +180,17 @@ final class AppModel {
 
     enum Show: String, CaseIterable { case all, owned, onConsole }
 
-    func games(of platform: Platform, show: Show, query: String) -> [Game] {
+    /// The console's games to show: all of them in A→Z order, or the search's `hits` in their order.
+    func games(of platform: Platform, show: Show, hits: [Game.ID]?) -> [Game] {
         let device = devices.myDevice
-        var games = (catalogs[platform.id] ?? []).filter { isPlayable($0, on: device) }
+        var games = hits.map { $0.compactMap { gamesById[platform.id]?[$0] } } ?? (catalogs[platform.id] ?? [])
+        games = games.filter { isPlayable($0, on: device) }
         switch show {
         case .all: break
         case .owned: games = games.filter(ownsAnywhere)
         case .onConsole: games = games.filter { g in device.map { d in g.releases.contains { r in r.files.allSatisfy { d.games.contains($0.path) } } } ?? false }
         }
-        let query = query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return games }
-        // What the user typed exactly first, then what only matches with a typo ("wars" before "Wario").
-        let exact = games.filter { GameCatalog.matches($0, query: query, allowTypos: false) }
-        let ids = Set(exact.map(\.id))
-        return exact + games.filter { !ids.contains($0.id) && GameCatalog.matches($0, query: query) }
+        return games
     }
 
     /// "J'ai déjà": on this Mac, or on one of the user's consoles.
@@ -208,8 +230,8 @@ final class AppModel {
 
     // MARK: Search
 
-    /// Every loaded console, typo-tolerant; consoles the local index knows but that aren't loaded yet
-    /// are loaded on the way and searched too.
+    /// Asks the search after a short pause; a newer keystroke cancels the older question. The previous
+    /// results stay on screen meanwhile.
     func searchChanged() {
         searchTask?.cancel()
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -219,40 +241,17 @@ final class AppModel {
             return
         }
         searching = true
+        let preferred = Set(sidebarPlatforms.map(\.id))
         searchTask = Task {
-            try? await Task.sleep(for: .milliseconds(200))
+            try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
-            searchResults = localResults(query)
+            let hits = await search.search(query, preferred: preferred)
+            guard !Task.isCancelled else { return }
+            searchResults = hits.filter { hit in
+                self.game(GameRef(platform: hit.platform, game: hit.game)).map { self.isPlayable($0, on: self.devices.myDevice) } ?? false
+            }.map { GameRef(platform: $0.platform, game: $0.game) }
             searching = false
-            let hits = GameCatalog.searchQueries(for: query).flatMap { (try? store.search($0, limit: 400)) ?? [] }
-            let missing = Set(hits.compactMap { Platform.platform(forFolder: $0.folder) }).filter { catalogs[$0.id] == nil }
-            for platform in missing.sorted(by: { $0.name < $1.name }) {
-                await loadCatalog(platform)
-                guard !Task.isCancelled else { return }
-                searchResults = localResults(query)
-            }
         }
-    }
-
-    private func localResults(_ query: String) -> [GameRef] {
-        let device = devices.myDevice
-        var exact: [GameRef] = [], typos: [GameRef] = []
-        for platform in Platform.all {
-            for game in catalogs[platform.id] ?? [] where isPlayable(game, on: device) {
-                if GameCatalog.matches(game, query: query, allowTypos: false) {
-                    exact.append(GameRef(platform: platform.id, game: game.id))
-                } else if GameCatalog.matches(game, query: query) {
-                    typos.append(GameRef(platform: platform.id, game: game.id))
-                }
-            }
-        }
-        // Consoles the user plays first, then by title.
-        let mine = Set(sidebarPlatforms.map(\.id))
-        let order: (GameRef, GameRef) -> Bool = { a, b in
-            if mine.contains(a.platform) != mine.contains(b.platform) { return mine.contains(a.platform) }
-            return (self.game(a)?.title ?? "") < (self.game(b)?.title ?? "")
-        }
-        return exact.sorted(by: order) + typos.sorted(by: order)
     }
 
     // MARK: Actions

@@ -48,6 +48,13 @@ public struct Release: Sendable, Identifiable, Equatable {
     public var isMAME: Bool { files[0].folder.hasPrefix("MAME/") }
 }
 
+extension Release {
+    /// A plain edition, for tests and tools that don't go through `GameCatalog.games`.
+    init(files: [CatalogFile], title: String, regions: [String] = [], languages: [String] = []) {
+        self.init(files: files, title: title, regions: regions, languages: languages, isClone: false, revision: "", extraTags: 0)
+    }
+}
+
 /// What a beginner sees as one line: every edition of the same game, best one first.
 public struct Game: Sendable, Identifiable, Equatable {
     public let id: String
@@ -81,19 +88,6 @@ public enum GameCatalog {
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
-    /// The query plus the other-language title of any aliased game it names,
-    /// so "pokemon emeraude" also finds "Pokemon - Emerald Version" and the reverse.
-    public static func searchQueries(for text: String) -> [String] {
-        let words = Self.words(text)
-        guard !words.isEmpty else { return [] }
-        var queries = [text]
-        for (french, english) in aliases {
-            if words.allSatisfy({ w in Self.words(french).contains { $0.hasPrefix(w) } }) { queries.append(english) }
-            if words.allSatisfy({ w in Self.words(english).contains { $0.hasPrefix(w) } }) { queries.append(french) }
-        }
-        return queries
-    }
-
     /// Arcade zips ("mslug") whose readable title matches every word of the query.
     public static func arcadeZips(matching text: String) -> [String] {
         let words = Self.words(text)
@@ -116,18 +110,6 @@ public enum GameCatalog {
         }
         return names.map { name in
             base.appending(path: String(name.map { "&*/:`<>?\\|".contains($0) ? "_" : $0 }) + ".png")
-        }
-    }
-
-    /// Whether a game matches what the user typed: every word starts a word of one of its titles
-    /// (any edition, French or English alias), accents ignored, one typo allowed in words of 4+ letters.
-    public static func matches(_ game: Game, query: String, allowTypos: Bool = true) -> Bool {
-        let titles = Set(game.releases.map(\.title)).map(words)
-        return searchQueries(for: query).contains { q in
-            let wanted = words(q)
-            return titles.contains { title in
-                wanted.allSatisfy { w in title.contains { word in word.hasPrefix(w) || (allowTypos && isTypo(w, of: word)) } }
-            }
         }
     }
 
