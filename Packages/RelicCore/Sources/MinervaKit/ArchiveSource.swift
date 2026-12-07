@@ -18,7 +18,7 @@ public struct ArchiveFile: Codable, Sendable, Equatable {
 
 /// Internet Archive as a second source: items that hold the same No-Intro / Redump sets as Minerva,
 /// one archive per game (`.zip` or `.7z`). The items for each Minerva folder are listed in
-/// `archive-items.json` (scripts/update-archive-items.py); each item's file list is cached for a week.
+/// `archive-items.json` (scripts/archive-scan.py); each item's file list is cached for a week.
 public struct ArchiveSource: Sendable {
     private let session: URLSession
     private let cache: URL
